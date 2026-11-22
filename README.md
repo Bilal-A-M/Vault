@@ -17,11 +17,12 @@ enough for now).
 
 1. Install XcodeGen once: `brew install xcodegen`
 2. In this folder: `xcodegen generate`, then `open Vault.xcodeproj`
-3. In Xcode, select the **Vault** target → *Signing & Capabilities* → tick
-   *Automatically manage signing* and pick your Apple ID as the Team. Do the
-   same for the **VaultWidgets** target. If Xcode says a bundle ID is taken,
-   change `com.vault.app` in `project.yml` to something unique, e.g.
-   `com.yourname.vault`, and run `xcodegen generate` again.
+3. Signing is set in `project.yml`: `DEVELOPMENT_TEAM` (Bilal's Personal
+   Team) and the bundle IDs `com.bilalmemon.vault` /
+   `com.bilalmemon.vault.widgets`. On another Apple ID, change both to your
+   own team and a unique ID, then run `xcodegen generate` again. Command-line
+   build: `xcodebuild -project Vault.xcodeproj -scheme Vault -destination
+   'generic/platform=iOS' -allowProvisioningUpdates build`.
 4. Plug in your iPhone, pick it as the run destination, press **Run** (⌘R).
    The first time, the iPhone asks you to trust the developer: Settings →
    General → VPN & Device Management.

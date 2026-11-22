@@ -2,7 +2,7 @@
 # in this folder, then open Vault.xcodeproj.
 name: Vault
 options:
-  bundleIdPrefix: com.vault
+  bundleIdPrefix: com.bilalmemon
   deploymentTarget:
     iOS: "26.0"
   createIntermediateGroups: true
@@ -12,7 +12,7 @@ settings:
     TARGETED_DEVICE_FAMILY: "1"
     # Set this to your Apple ID's team in Xcode (Signing & Capabilities),
     # or uncomment and fill in your team ID here.
-    # DEVELOPMENT_TEAM: ABCDE12345
+    DEVELOPMENT_TEAM: L8ZQ4C7KD6
 targets:
   Vault:
     type: application
@@ -35,7 +35,7 @@ targets:
           - Sora-SemiBold.ttf
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.vault.app
+        PRODUCT_BUNDLE_IDENTIFIER: com.bilalmemon.vault
         PRODUCT_NAME: Vault
         MARKETING_VERSION: "0.2.0"
         CURRENT_PROJECT_VERSION: "1"
@@ -60,7 +60,7 @@ targets:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.vault.app.widgets
+        PRODUCT_BUNDLE_IDENTIFIER: com.bilalmemon.vault.widgets
         PRODUCT_NAME: VaultWidgets
         MARKETING_VERSION: "0.2.0"
         CURRENT_PROJECT_VERSION: "1"
