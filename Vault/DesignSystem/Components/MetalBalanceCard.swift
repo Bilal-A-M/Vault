@@ -21,7 +21,7 @@ struct MetalBalanceCard: View {
                 }
                 HStack(alignment: .center) {
                     MoneyText(cents: totalCents, style: .hero)
-                        .foregroundStyle(isEmpty ? Color(hex: 0xC9CDD3) : .white)
+                        .foregroundStyle(isEmpty ? VaultColor.metalTextEmpty : VaultColor.metalText)
                     Spacer()
                     Button {
                         hideAmounts.toggle()
@@ -42,47 +42,51 @@ struct MetalBalanceCard: View {
                     Label("Add deposit", systemImage: "plus")
                 }
                 .buttonStyle(VaultPrimaryButtonStyle(height: 50))
-                .environment(\.colorScheme, .dark)
                 if !isEmpty {
                     Button(action: onWithdraw) {
                         Label("Log withdrawal", systemImage: "minus")
                     }
                     .buttonStyle(VaultSecondaryButtonStyle(height: 50))
-                    .environment(\.colorScheme, .dark)
                 }
             }
             .padding(14)
             .background(VaultColor.metalStrip)
-            .overlay(alignment: .top) { Rectangle().fill(Color.black.opacity(0.55)).frame(height: 1) }
+            .overlay(alignment: .top) { Rectangle().fill(VaultColor.metalSeam).frame(height: 1) }
         }
         .clipShape(RoundedRectangle(cornerRadius: VaultRadius.hero, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: VaultRadius.hero, style: .continuous)
-            .strokeBorder(Color(hex: 0xD9DDE3).opacity(0.14), lineWidth: 1))
-        .shadow(color: .black.opacity(0.55), radius: 25, y: 18)
+            .strokeBorder(VaultColor.metalEdge, lineWidth: 1))
+        .shadow(color: .black.opacity(colorScheme == .dark ? 0.55 : 0.14), radius: 25, y: 18)
     }
+
+    @Environment(\.colorScheme) private var colorScheme
 }
 
-/// Gunmetal gradient + fine brushed grain + a diagonal sheen + a lit top edge.
+/// Metal gradient + fine brushed grain + a diagonal sheen + a lit top edge.
+/// Gunmetal in dark mode, silver in light mode.
 struct BrushedMetal: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
+        let light = colorScheme == .light
         ZStack {
             LinearGradient(colors: [VaultColor.metalTop, VaultColor.metalMid, VaultColor.metalBottom],
                            startPoint: .top, endPoint: .bottom)
             Canvas { context, size in
                 var x: CGFloat = 0
                 while x < size.width {
-                    context.fill(Path(CGRect(x: x, y: 0, width: 1, height: size.height)), with: .color(.white.opacity(0.05)))
-                    context.fill(Path(CGRect(x: x + 1, y: 0, width: 1, height: size.height)), with: .color(.black.opacity(0.06)))
+                    context.fill(Path(CGRect(x: x, y: 0, width: 1, height: size.height)), with: .color(.white.opacity(light ? 0.55 : 0.05)))
+                    context.fill(Path(CGRect(x: x + 1, y: 0, width: 1, height: size.height)), with: .color(.black.opacity(light ? 0.035 : 0.06)))
                     x += 4
                 }
             }
             LinearGradient(stops: [
                 .init(color: .white.opacity(0), location: 0.22),
-                .init(color: .white.opacity(0.10), location: 0.40),
+                .init(color: .white.opacity(light ? 0.6 : 0.10), location: 0.40),
                 .init(color: .white.opacity(0), location: 0.58),
             ], startPoint: .topLeading, endPoint: .bottomTrailing)
         }
-        .overlay(alignment: .top) { Rectangle().fill(Color.white.opacity(0.24)).frame(height: 1) }
+        .overlay(alignment: .top) { Rectangle().fill(Color.white.opacity(light ? 0.9 : 0.24)).frame(height: 1) }
         .accessibilityHidden(true)
     }
 }

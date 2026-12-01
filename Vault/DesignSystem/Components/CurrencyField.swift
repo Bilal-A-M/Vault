@@ -7,6 +7,8 @@ import SwiftUI
 struct CurrencyField: View {
     @Binding var cents: Int
     var autofocus = true
+    /// Shows the amount as "−$125" (a withdrawal). The stored value stays positive.
+    var negative = false
     @FocusState private var focused: Bool
 
     private var digits: Binding<String> {
@@ -21,7 +23,7 @@ struct CurrencyField: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            Text(Money.format(cents: cents, fraction: cents % 100 == 0 ? .never : .always))
+            Text(Money.format(cents: negative ? -cents : cents, fraction: cents % 100 == 0 ? .never : .always))
                 .moneyFont(.large)
                 .foregroundStyle(cents == 0 ? VaultColor.textTertiary : VaultColor.textPrimary)
                 .contentTransition(.numericText(value: Double(cents)))

@@ -28,10 +28,10 @@ struct EntrySheet: View {
 
                     VStack(spacing: 12) {
                         Text("Amount").font(.subheadline).foregroundStyle(VaultColor.textSecondary)
-                        CurrencyField(cents: $cents, autofocus: !isEditing)
+                        CurrencyField(cents: $cents, autofocus: !isEditing, negative: kind == .withdrawal)
                         HStack(spacing: 8) {
                             ForEach([5_000, 10_000, 50_000], id: \.self) { step in
-                                Button("+\(Money.format(cents: step, fraction: .never))") { cents += step }
+                                Button("\(kind == .withdrawal ? "−" : "+")\(Money.format(cents: step, fraction: .never))") { cents += step }
                                     .font(.subheadline.weight(.medium))
                                     .padding(.horizontal, 14).frame(minHeight: 36)
                                     .background(VaultColor.raised, in: Capsule())

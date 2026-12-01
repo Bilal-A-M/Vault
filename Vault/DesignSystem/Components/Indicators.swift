@@ -97,6 +97,8 @@ struct MilestoneBadge: View {
             if fresh { Image(systemName: "star.fill").font(.caption2) }
             Text(milestone.label).monospacedDigit()
         }
+        .lineLimit(1)
+        .fixedSize()
         .font(.caption.weight(fresh ? .bold : .semibold))
         .foregroundStyle(fresh ? VaultColor.onProgress : (earned ? VaultColor.progress : VaultColor.textTertiary))
         .padding(.horizontal, 8)
@@ -137,11 +139,11 @@ struct SyncPill: View {
             Text(text)
         }
         .font(.footnote)
-        .foregroundStyle(Color(hex: 0xE8EAED))
+        .foregroundStyle(Color(light: 0x3A3F47, dark: 0xE8EAED))
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
-        .background(Color.black.opacity(0.28), in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 1))
+        .background(Color(light: Color.black.opacity(0.05), dark: Color.black.opacity(0.28)), in: Capsule())
+        .overlay(Capsule().strokeBorder(Color(light: Color.black.opacity(0.08), dark: Color.white.opacity(0.14)), lineWidth: 1))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
     }

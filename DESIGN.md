@@ -231,12 +231,12 @@ Depth comes from tonal layering (black ground, graphite cards, raised graphite c
 - **Primary button** (`inset 0 1px 0 rgba(255,255,255,.6), 0 8px 18px -10px rgba(0,0,0,.9)`): a lit top bevel on the platinum gradient.
 
 ### The Black Card material (build notes)
-The hero card is split in two. The top panel is visibly brushed gunmetal: a diagonal sheen (white at 10% around 40%), horizontal brushed grain (alternating 1pt lines of 5% white and 6% black every 4pt), and a base gradient from `#3A3D44` to `#1D1F23`, with a 1pt top highlight at 24% white. It holds "Saved together", a sync pill, the total in white and a hide-balance eye button. The bottom strip is flat `#141519` with two equal buttons: "Add deposit" in brushed platinum and "Log withdrawal" in quiet graphite (only "Add deposit" on the empty state). The sync pill always states its time ("Synced · just now", "Synced 2h ago"). The same dark card is used in light mode, where it reads as a black card on paper. In SwiftUI, build the grain as a tiled image or a `Canvas` of thin lines so it survives on device.
+The hero card is split in two. The top panel is visibly brushed gunmetal: a diagonal sheen (white at 10% around 40%), horizontal brushed grain (alternating 1pt lines of 5% white and 6% black every 4pt), and a base gradient from `#3A3D44` to `#1D1F23`, with a 1pt top highlight at 24% white. It holds "Saved together", a sync pill, the total in white and a hide-balance eye button. The bottom strip is flat `#141519` with two equal buttons: "Add deposit" in brushed platinum and "Log withdrawal" in quiet graphite (only "Add deposit" on the empty state). The sync pill always states its time ("Synced · just now", "Synced 2h ago"). In light mode the card turns to brushed silver: a gradient from `#FCFCFD` to `#E1E4E9`, grain of 55% white and 3.5% black lines, a 60% white sheen, ink text (`#141416`, labels `#4A505A`), a white strip, and the light graphite primary button, with a softer 14% drop shadow. In SwiftUI, build the grain as a tiled image or a `Canvas` of thin lines so it survives on device.
 
 ### Named Rules
 **The One Object Rule.** Only the hero card gets material and a drop shadow. Every other surface is flat graphite.
 
-**The Readable Metal Rule.** Text on the metal panel is white or near-white (`#D5D8DE` minimum); never put light text on a light metal.
+**The Readable Metal Rule.** Text on gunmetal is white or near-white (`#D5D8DE` minimum); text on silver is ink (`#4A505A` minimum). Never put light text on light metal or dark text on dark metal.
 
 ## Shapes
 

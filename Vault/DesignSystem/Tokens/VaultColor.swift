@@ -32,12 +32,17 @@ enum VaultColor {
     static let progress = Color(light: 0x5E8C0F, dark: 0xC8F06A)
     static let onProgress = Color(light: 0xFFFFFF, dark: 0x0E0F12)
 
-    // The black metal hero card (same in both modes).
-    static let metalTop = Color(hex: 0x3A3D44)
-    static let metalMid = Color(hex: 0x282A30)
-    static let metalBottom = Color(hex: 0x1D1F23)
-    static let metalStrip = Color(hex: 0x141519)
-    static let metalLabel = Color(hex: 0xD5D8DE)
+    // The metal hero card: brushed gunmetal in dark mode, brushed silver in
+    // light mode.
+    static let metalTop = Color(light: 0xFCFCFD, dark: 0x3A3D44)
+    static let metalMid = Color(light: 0xEEF0F3, dark: 0x282A30)
+    static let metalBottom = Color(light: 0xE1E4E9, dark: 0x1D1F23)
+    static let metalStrip = Color(light: 0xFFFFFF, dark: 0x141519)
+    static let metalText = Color(light: 0x141416, dark: 0xFFFFFF)
+    static let metalTextEmpty = Color(light: 0x8B9099, dark: 0xC9CDD3)
+    static let metalLabel = Color(light: 0x4A505A, dark: 0xD5D8DE)
+    static let metalEdge = Color(light: Color.black.opacity(0.08), dark: Color(hex: 0xD9DDE3).opacity(0.14))
+    static let metalSeam = Color(light: Color.black.opacity(0.07), dark: Color.black.opacity(0.55))
 
     // System
     static let destructive = Color(hex: 0xFF453A)
