@@ -1,15 +1,20 @@
 import SwiftUI
 
-/// One deposit or withdrawal: avatar, title, "who · when · goal", amount.
+/// One deposit, withdrawal or move: avatar, title, "who · when · goal", amount.
 struct ActivityRow: View {
     let entry: Entry
     let person: Person?
+    /// The entry's goal; for a move, the goal it came from.
     let goal: Goal?
+    /// For a move: the goal it went to.
+    var toGoal: Goal? = nil
     var isNew = false
     /// e.g. "Vacation passed 75%" for a deposit that crossed a milestone.
     var effect: String? = nil
     var showGoal = true
     var ownerID: Person.ID? = nil
+    /// On a goal's page, show a move as + or − for that goal.
+    var goalContext: Goal.ID? = nil
 
     var body: some View {
         HStack(spacing: 12) {
@@ -22,7 +27,7 @@ struct ActivityRow: View {
                 subtitle
             }
             Spacer(minLength: 8)
-            MoneyText(cents: entry.signedCents, style: .row, signed: true)
+            MoneyText(cents: amount, style: .row, signed: !entry.isMove || goalContext != nil)
                 .foregroundStyle(VaultColor.textPrimary)
         }
         .padding(.vertical, 10)
@@ -30,8 +35,19 @@ struct ActivityRow: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Signed for deposits, withdrawals and moves seen from one goal; a move
+    /// in the overall history shows its plain amount (the total is unchanged).
+    private var amount: Int {
+        guard entry.isMove else { return entry.signedCents }
+        if let goalContext { return entry.cents(for: goalContext) }
+        return entry.amountCents
+    }
+
+    static func goalName(_ goal: Goal?) -> String { goal?.name ?? "Unassigned" }
+
     private var title: String {
         if !entry.note.isEmpty { return entry.note }
+        if entry.isMove { return "Moved to \(Self.goalName(toGoal))" }
         if let goal { return goal.name }
         return entry.kind.title
     }
@@ -55,7 +71,12 @@ struct ActivityRow: View {
 
     private var subtitleText: String {
         var parts = [who]
-        if entry.isWithdrawal {
+        if entry.isMove {
+            // Without a note the title already names where it went
+            // ("Moved to House deposit"); with a note, spell out the route.
+            parts.append(entry.note.isEmpty ? "from \(Self.goalName(goal))"
+                                            : "\(Self.goalName(goal)) → \(Self.goalName(toGoal))")
+        } else if entry.isWithdrawal {
             parts.append(goal.map { "Withdrawal from \($0.name)" } ?? "Withdrawal")
         } else if showGoal, let goal, !entry.note.isEmpty {
             parts.append(goal.name)

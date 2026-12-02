@@ -9,7 +9,7 @@ struct HistoryView: View {
 
     private var filtered: [Entry] {
         store.sortedEntries.filter {
-            (personFilter == nil || $0.personID == personFilter) && (goalFilter == nil || $0.goalID == goalFilter)
+            (personFilter == nil || $0.personID == personFilter) && (goalFilter == nil || $0.touches(goalFilter!))
         }
     }
 
@@ -53,7 +53,9 @@ struct HistoryView: View {
                         ForEach(group.entries) { entry in
                             Button { router.edit(entry) } label: {
                                 ActivityRow(entry: entry, person: store.person(entry.personID), goal: store.goal(entry.goalID),
-                                            isNew: store.isNew(entry), ownerID: store.owner?.id)
+                                            toGoal: store.goal(entry.toGoalID),
+                                            isNew: store.isNew(entry), ownerID: store.owner?.id,
+                                            goalContext: goalFilter)
                             }
                             .buttonStyle(.plain)
                             .listRowBackground(VaultColor.card)

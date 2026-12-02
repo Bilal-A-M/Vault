@@ -110,6 +110,10 @@ final class VaultStore {
     }
 
     func saved(_ goal: Goal) -> Int { VaultMath.saved(goalID: goal.id, in: entries) }
+    /// Savings not earmarked for any goal.
+    var unassignedCents: Int { VaultMath.saved(goalID: nil, in: entries) }
+    /// What a move can take from a goal (nil = savings not in any goal).
+    func balance(_ goalID: Goal.ID?) -> Int { VaultMath.saved(goalID: goalID, in: entries) }
     func progress(_ goal: Goal) -> Double { VaultMath.progress(saved: saved(goal), target: goal.targetCents) }
 
     /// Goals ordered for display: in progress first (closest to done), then reached.
@@ -133,9 +137,12 @@ final class VaultStore {
     func deleteGoal(_ id: Goal.ID) {
         goals.removeAll { $0.id == id }
         // Entries stay in the vault total, just no longer assigned to a goal.
-        for index in entries.indices where entries[index].goalID == id {
-            entries[index].goalID = nil
+        for index in entries.indices {
+            if entries[index].goalID == id { entries[index].goalID = nil }
+            if entries[index].toGoalID == id { entries[index].toGoalID = nil }
         }
+        // A move that now goes from "no goal" to "no goal" does nothing.
+        entries.removeAll { $0.isMove && $0.goalID == $0.toGoalID }
         persist()
     }
 
@@ -169,11 +176,11 @@ final class VaultStore {
 
     /// The milestone this entry pushed its goal past, if any.
     func milestoneCrossed(by entry: Entry) -> Milestone? {
-        guard let goal = goal(entry.goalID) else { return nil }
+        guard let goal = goal(entry.growingGoalID) else { return nil }
         let before = entries
-            .filter { $0.goalID == goal.id && $0.id != entry.id && ($0.date, $0.createdAt) < (entry.date, entry.createdAt) }
-            .reduce(0) { $0 + $1.signedCents }
-        return VaultMath.crossedMilestones(before: before, after: before + entry.signedCents,
+            .filter { $0.touches(goal.id) && $0.id != entry.id && ($0.date, $0.createdAt) < (entry.date, entry.createdAt) }
+            .reduce(0) { $0 + $1.cents(for: goal.id) }
+        return VaultMath.crossedMilestones(before: before, after: before + entry.cents(for: goal.id),
                                            target: goal.targetCents).max()
     }
 
@@ -182,9 +189,9 @@ final class VaultStore {
     @discardableResult
     func saveEntry(_ entry: Entry) -> Celebration? {
         var crossed: Milestone?
-        if let goal = goal(entry.goalID) {
-            let before = saved(goal) - (self.entry(entry.id)?.signedCents ?? 0)
-            crossed = VaultMath.crossedMilestones(before: before, after: before + entry.signedCents,
+        if let goal = goal(entry.growingGoalID) {
+            let before = saved(goal) - (self.entry(entry.id)?.cents(for: goal.id) ?? 0)
+            crossed = VaultMath.crossedMilestones(before: before, after: before + entry.cents(for: goal.id),
                                                   target: goal.targetCents).max()
         }
         if let index = entries.firstIndex(where: { $0.id == entry.id }) {
@@ -193,7 +200,7 @@ final class VaultStore {
             entries.append(entry)
         }
         persist()
-        guard let crossed, let goal = goal(entry.goalID) else { return nil }
+        guard let crossed, let goal = goal(entry.growingGoalID) else { return nil }
         return makeCelebration(goal: goal, milestone: crossed)
     }
 
@@ -210,12 +217,12 @@ final class VaultStore {
     // MARK: Celebrations
 
     func makeCelebration(goal: Goal, milestone: Milestone) -> Celebration {
-        let goalEntries = entries.filter { $0.goalID == goal.id }
+        let goalEntries = entries.filter { $0.touches(goal.id) }
         let months = Calendar.current.dateComponents([.month],
                                                      from: goalEntries.map(\.date).min() ?? goal.createdAt,
                                                      to: .now).month ?? 0
         return Celebration(goal: goal, milestone: milestone, savedCents: saved(goal),
-                           shares: VaultMath.shares(goalEntries, people: people), months: max(1, months))
+                           shares: VaultMath.shares(goalEntries, people: people, goalID: goal.id), months: max(1, months))
     }
 
     func present(_ celebration: Celebration) {

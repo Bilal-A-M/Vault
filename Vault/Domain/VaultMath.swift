@@ -9,8 +9,9 @@ enum VaultMath {
         entries.reduce(0) { $0 + $1.signedCents }
     }
 
-    static func saved(goalID: Goal.ID, in entries: [Entry]) -> Int {
-        total(entries.filter { $0.goalID == goalID })
+    /// A goal's balance (nil = savings not in any goal). Moves count here.
+    static func saved(goalID: Goal.ID?, in entries: [Entry]) -> Int {
+        entries.reduce(0) { $0 + $1.cents(for: goalID) }
     }
 
     /// 0...1+ (can exceed 1 when over-funded).
@@ -23,6 +24,15 @@ enum VaultMath {
     static func shares(_ entries: [Entry], people: [Person]) -> [ContributionShare] {
         people.map { person in
             ContributionShare(person: person, cents: total(entries.filter { $0.personID == person.id }))
+        }
+    }
+
+    /// Net contribution per person to one goal. Moves count for whoever
+    /// logged them: minus on the goal they left, plus on the one they joined.
+    static func shares(_ entries: [Entry], people: [Person], goalID: Goal.ID) -> [ContributionShare] {
+        people.map { person in
+            ContributionShare(person: person,
+                              cents: entries.filter { $0.personID == person.id }.reduce(0) { $0 + $1.cents(for: goalID) })
         }
     }
 
@@ -50,13 +60,14 @@ enum VaultMath {
     /// starting with the balance carried into `since`.
     static func balanceSeries(_ entries: [Entry], goalID: Goal.ID? = nil, since: Date? = nil,
                               series: String = "All", calendar: Calendar = .current) -> [BalancePoint] {
-        let relevant = entries.filter { goalID == nil || $0.goalID == goalID }.sorted { $0.date < $1.date }
+        let relevant = entries.filter { goalID == nil ? !$0.isMove : $0.touches(goalID!) }.sorted { $0.date < $1.date }
+        func delta(_ entry: Entry) -> Int { goalID == nil ? entry.signedCents : entry.cents(for: goalID) }
         guard !relevant.isEmpty else { return [] }
         var running = 0
         var points: [BalancePoint] = []
         var lastDay: Date?
         for entry in relevant {
-            running += entry.signedCents
+            running += delta(entry)
             let day = calendar.startOfDay(for: entry.date)
             if let since, day < since { continue }
             if day == lastDay, !points.isEmpty { points.removeLast() }
@@ -64,7 +75,7 @@ enum VaultMath {
             lastDay = day
         }
         if let since {
-            let carried = total(relevant.filter { calendar.startOfDay(for: $0.date) < since })
+            let carried = relevant.filter { calendar.startOfDay(for: $0.date) < since }.reduce(0) { $0 + delta($1) }
             points.insert(BalancePoint(date: since, cents: carried, series: series), at: 0)
         }
         return points
@@ -97,8 +108,8 @@ enum VaultMath {
     static func monthlyPace(goalID: Goal.ID, entries: [Entry], months: Int = 3,
                             now: Date = .now, calendar: Calendar = .current) -> Int {
         guard let start = calendar.date(byAdding: .month, value: -months, to: now) else { return 0 }
-        let recent = entries.filter { $0.goalID == goalID && $0.date >= start }
-        return total(recent) / max(months, 1)
+        let recent = entries.filter { $0.touches(goalID) && $0.date >= start }
+        return recent.reduce(0) { $0 + $1.cents(for: goalID) } / max(months, 1)
     }
 
     /// Amount per month still needed to hit the target date, if there is one.
@@ -120,8 +131,8 @@ enum VaultMath {
     /// The day the running balance first reached the target, if it did.
     static func reachedDate(goal: Goal, entries: [Entry]) -> Date? {
         var running = 0
-        for entry in entries.filter({ $0.goalID == goal.id }).sorted(by: { $0.date < $1.date }) {
-            running += entry.signedCents
+        for entry in entries.filter({ $0.touches(goal.id) }).sorted(by: { $0.date < $1.date }) {
+            running += entry.cents(for: goal.id)
             if running >= goal.targetCents { return entry.date }
         }
         return nil

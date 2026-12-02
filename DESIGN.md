@@ -271,7 +271,7 @@ Soft, continuous corners throughout, larger for bigger surfaces: 26pt for the he
 - **Navigation bar:** large title at rest; inline title once scrolled (the floating ＋ covers adding). Back buttons are the standard chevron and the previous title.
 
 ### Activity row (signature)
-A 40pt person avatar, a 17pt title, a 13pt subtitle (who · when · goal), and the amount in Sora on the right. Deposits show "+$200"; withdrawals show "−$125.50" in the same colour, with "Withdrawal from …" in the subtitle. A deposit from the other person since you last opened the app carries an outlined "New" tag, and its subtitle states the effect ("Vacation passed 75%").
+A 40pt person avatar, a 17pt title, a 13pt subtitle (who · when · goal), and the amount in Sora on the right. Deposits show "+$200"; withdrawals show "−$125.50" in the same colour, with "Withdrawal from …" in the subtitle. A deposit from the other person since you last opened the app carries an outlined "New" tag, and its subtitle states the effect ("Vacation passed 75%"). A move between goals reads "Moved to House deposit" with "from Vacation" below and the plain amount (the total is unchanged); on a goal's page it shows as +$1,000 or −$1,000 for that goal.
 
 ### Hide balance
 The eye button on the hero card hides every dollar amount on the screen (total, monthly split, goal cards, activity), replacing each with "••••" in Sora; percentages stay. Its label toggles between "Hide balance" and "Show balance", and the icon gains a slash while hidden.

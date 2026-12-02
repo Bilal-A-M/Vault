@@ -17,7 +17,7 @@ struct GoalDetailView: View {
     private func content(_ goal: Goal) -> some View {
         let saved = store.saved(goal)
         let progress = VaultMath.progress(saved: saved, target: goal.targetCents)
-        let goalEntries = store.sortedEntries.filter { $0.goalID == goal.id }
+        let goalEntries = store.sortedEntries.filter { $0.touches(goal.id) }
         let remaining = max(0, goal.targetCents - saved)
         let fresh = store.freshMilestone(for: goal)
 
@@ -59,7 +59,7 @@ struct GoalDetailView: View {
                         Spacer()
                         MoneyText(cents: saved, style: .row, fraction: .never).foregroundStyle(VaultColor.textSecondary)
                     }
-                    let shares = VaultMath.shares(goalEntries, people: store.people)
+                    let shares = VaultMath.shares(goalEntries, people: store.people, goalID: goal.id)
                     ContributionBar(shares: shares)
                     ForEach(shares) { share in
                         HStack(spacing: 8) {
@@ -75,8 +75,13 @@ struct GoalDetailView: View {
                 .vaultCard()
 
                 VStack(alignment: .leading, spacing: 10) {
-                    SectionTitle(title: "Deposits") {
-                        Button { router.addDeposit(goalID: goal.id) } label: { ChevronLabel(title: "Add") }
+                    SectionTitle(title: "Activity") {
+                        HStack(spacing: 18) {
+                            if saved > 0 {
+                                Button { router.moveMoney(from: goal.id) } label: { ChevronLabel(title: "Move") }
+                            }
+                            Button { router.addDeposit(goalID: goal.id) } label: { ChevronLabel(title: "Add") }
+                        }
                     }
                     if goalEntries.isEmpty {
                         Text("Nothing logged to this goal yet.").font(.subheadline).foregroundStyle(VaultColor.textSecondary)
@@ -84,8 +89,10 @@ struct GoalDetailView: View {
                         VStack(spacing: 0) {
                             ForEach(goalEntries) { entry in
                                 Button { router.edit(entry) } label: {
-                                    ActivityRow(entry: entry, person: store.person(entry.personID), goal: goal,
-                                                isNew: store.isNew(entry), showGoal: false, ownerID: store.owner?.id)
+                                    ActivityRow(entry: entry, person: store.person(entry.personID), goal: store.goal(entry.goalID),
+                                                toGoal: store.goal(entry.toGoalID),
+                                                isNew: store.isNew(entry), showGoal: false, ownerID: store.owner?.id,
+                                                goalContext: goal.id)
                                 }
                                 .buttonStyle(.plain)
                                 if entry.id != goalEntries.last?.id { Divider() }

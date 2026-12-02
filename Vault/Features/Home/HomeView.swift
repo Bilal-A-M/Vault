@@ -178,9 +178,10 @@ private struct RecentActivity: View {
                 ForEach(recent) { entry in
                     Button { router.edit(entry) } label: {
                         ActivityRow(entry: entry, person: store.person(entry.personID), goal: store.goal(entry.goalID),
+                                    toGoal: store.goal(entry.toGoalID),
                                     isNew: store.isNew(entry),
                                     effect: store.milestoneCrossed(by: entry).flatMap { m in
-                                        store.goal(entry.goalID).map { "\($0.name) passed \(m.label)" }
+                                        store.goal(entry.growingGoalID).map { "\($0.name) passed \(m.label)" }
                                     },
                                     ownerID: store.owner?.id)
                     }
