@@ -48,6 +48,9 @@ struct MainTabView: View {
         .sheet(item: $router.goalSheet) { config in
             GoalEditorSheet(config: config)
         }
+        .sheet(item: $router.moveSheet) { config in
+            MoveSheet(config: config)
+        }
     }
 
     /// iOS 27 stopped splitting the `.search` tab out of the bar and added

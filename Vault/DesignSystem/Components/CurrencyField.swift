@@ -36,6 +36,8 @@ struct CurrencyField: View {
             TextField("", text: digits)
                 .keyboardType(.numberPad)
                 .focused($focused)
+                .foregroundStyle(.clear)
+                .tint(.clear)
                 .opacity(0.01)
                 .accessibilityHidden(true)
         }

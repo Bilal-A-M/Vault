@@ -273,6 +273,9 @@ Soft, continuous corners throughout, larger for bigger surfaces: 26pt for the he
 ### Activity row (signature)
 A 40pt person avatar, a 17pt title, a 13pt subtitle (who · when · goal), and the amount in Sora on the right. Deposits show "+$200"; withdrawals show "−$125.50" in the same colour, with "Withdrawal from …" in the subtitle. A deposit from the other person since you last opened the app carries an outlined "New" tag, and its subtitle states the effect ("Vacation passed 75%"). A move between goals reads "Moved to House deposit" with "from Vacation" below and the plain amount (the total is unchanged); on a goal's page it shows as +$1,000 or −$1,000 for that goal.
 
+### Move money
+Opened from the Goals tab ("Move money between goals") and from a goal's page ("Move money"), never from the round ＋. A card shows the two sides joined by a down arrow: each side has the goal's ring and name (tap to change), what it loses or gains in Sora ("−$1,000" in primary text, "+$1,000" in lime), and its balance and percentage before → after. Quick chips add $100 / $500 / $1,000, and "All" takes everything the source holds. The vault total never changes.
+
 ### Hide balance
 The eye button on the hero card hides every dollar amount on the screen (total, monthly split, goal cards, activity), replacing each with "••••" in Sora; percentages stay. Its label toggles between "Hide balance" and "Show balance", and the icon gains a slash while hidden.
 

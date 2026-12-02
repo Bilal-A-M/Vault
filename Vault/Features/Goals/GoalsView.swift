@@ -24,6 +24,14 @@ struct GoalsView: View {
                     .foregroundStyle(VaultColor.textSecondary)
                     .padding(.bottom, 4)
 
+                    if store.goals.count > 1 || store.unassignedCents > 0 {
+                        Button { router.moveMoney() } label: {
+                            Label("Move money between goals", systemImage: "arrow.left.arrow.right")
+                        }
+                        .buttonStyle(VaultSecondaryButtonStyle(height: 50))
+                        .padding(.bottom, 4)
+                    }
+
                     ForEach(store.sortedGoals) { goal in
                         NavigationLink(value: Route.goal(goal.id)) {
                             GoalRowCard(goal: goal, saved: store.saved(goal), fresh: store.freshMilestone(for: goal))

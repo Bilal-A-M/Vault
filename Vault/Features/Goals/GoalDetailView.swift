@@ -51,6 +51,13 @@ struct GoalDetailView: View {
 
                 stats(saved: saved, target: goal.targetCents, remaining: remaining)
 
+                if store.goals.count > 1 || store.unassignedCents > 0 {
+                    Button { router.moveMoney(from: saved > 0 ? goal.id : nil) } label: {
+                        Label("Move money", systemImage: "arrow.left.arrow.right")
+                    }
+                    .buttonStyle(VaultSecondaryButtonStyle(height: 50))
+                }
+
                 BalanceChartCard(goal: goal, entries: store.entries, remaining: remaining)
 
                 VStack(alignment: .leading, spacing: 14) {
@@ -76,12 +83,7 @@ struct GoalDetailView: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     SectionTitle(title: "Activity") {
-                        HStack(spacing: 18) {
-                            if saved > 0 {
-                                Button { router.moveMoney(from: goal.id) } label: { ChevronLabel(title: "Move") }
-                            }
-                            Button { router.addDeposit(goalID: goal.id) } label: { ChevronLabel(title: "Add") }
-                        }
+                        Button { router.addDeposit(goalID: goal.id) } label: { ChevronLabel(title: "Add") }
                     }
                     if goalEntries.isEmpty {
                         Text("Nothing logged to this goal yet.").font(.subheadline).foregroundStyle(VaultColor.textSecondary)

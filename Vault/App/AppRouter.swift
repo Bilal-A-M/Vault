@@ -20,8 +20,12 @@ struct EntrySheetConfig: Identifiable {
     let id = UUID()
     var kind: Entry.Kind = .deposit
     var goalID: Goal.ID?
-    /// For a move: where it goes.
-    var toGoalID: Goal.ID?
+    var editing: Entry?
+}
+
+struct MoveSheetConfig: Identifiable {
+    let id = UUID()
+    var fromGoalID: Goal.ID?
     var editing: Entry?
 }
 
@@ -42,11 +46,18 @@ final class AppRouter {
 
     var entrySheet: EntrySheetConfig?
     var goalSheet: GoalSheetConfig?
+    var moveSheet: MoveSheetConfig?
 
     func addDeposit(goalID: Goal.ID? = nil) { entrySheet = EntrySheetConfig(kind: .deposit, goalID: goalID) }
     func logWithdrawal(goalID: Goal.ID? = nil) { entrySheet = EntrySheetConfig(kind: .withdrawal, goalID: goalID) }
-    func moveMoney(from goalID: Goal.ID? = nil) { entrySheet = EntrySheetConfig(kind: .move, goalID: goalID) }
-    func edit(_ entry: Entry) { entrySheet = EntrySheetConfig(kind: entry.kind, goalID: entry.goalID, toGoalID: entry.toGoalID, editing: entry) }
+    func moveMoney(from goalID: Goal.ID? = nil) { moveSheet = MoveSheetConfig(fromGoalID: goalID) }
+    func edit(_ entry: Entry) {
+        if entry.isMove {
+            moveSheet = MoveSheetConfig(editing: entry)
+        } else {
+            entrySheet = EntrySheetConfig(kind: entry.kind, goalID: entry.goalID, editing: entry)
+        }
+    }
     func newGoal() { goalSheet = GoalSheetConfig() }
     func edit(_ goal: Goal) { goalSheet = GoalSheetConfig(editing: goal) }
 }
