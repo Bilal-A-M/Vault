@@ -31,14 +31,16 @@ struct MainTabView: View {
                     InsightsView().routes()
                 }
             }
-            Tab("Add deposit", systemImage: "plus", value: AppTab.add, role: .search) {
+            Tab("Add deposit", systemImage: "plus", value: AppTab.add, role: Self.addRole) {
                 Color.clear
             }
         }
         .onChange(of: router.tab) { previous, selected in
             guard selected == .add else { return }
             router.tab = previous == .add ? .home : previous
-            router.addDeposit()
+            // Present after the tab switch settles; on iOS 27 a sheet presented
+            // in the same update as the selection change is dropped.
+            Task { @MainActor in router.addDeposit() }
         }
         .sheet(item: $router.entrySheet) { config in
             EntrySheet(config: config)
@@ -46,6 +48,13 @@ struct MainTabView: View {
         .sheet(item: $router.goalSheet) { config in
             GoalEditorSheet(config: config)
         }
+    }
+
+    /// iOS 27 stopped splitting the `.search` tab out of the bar and added
+    /// `.prominent` for a separate key-action button; iOS 26 only has `.search`.
+    private static var addRole: TabRole {
+        if #available(iOS 27.0, *) { return .prominent }
+        return .search
     }
 }
 
