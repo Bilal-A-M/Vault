@@ -18,8 +18,6 @@ struct VaultDialCard: View {
     let partnerName: String
     var isEmpty = false
     @Binding var hideAmounts: Bool
-    var onAdd: () -> Void
-    var onWithdraw: () -> Void
     var onOpenGoal: (Goal.ID) -> Void = { _ in }
 
     @Environment(\.colorScheme) private var colorScheme
@@ -44,21 +42,8 @@ struct VaultDialCard: View {
 
             GoalDial(totalCents: totalCents, goals: goals, isEmpty: isEmpty, onOpenGoal: onOpenGoal)
                 .frame(maxWidth: 300)
-
-            HStack(spacing: 10) {
-                Button(action: onAdd) {
-                    Label("Add deposit", systemImage: "plus")
-                }
-                .buttonStyle(VaultPrimaryButtonStyle(height: 50))
-                if !isEmpty {
-                    Button(action: onWithdraw) {
-                        Label("Log withdrawal", systemImage: "minus")
-                    }
-                    .buttonStyle(VaultSecondaryButtonStyle(height: 50))
-                }
-            }
         }
-        .padding(EdgeInsets(top: 12, leading: 18, bottom: 18, trailing: 18))
+        .padding(EdgeInsets(top: 12, leading: 18, bottom: 22, trailing: 18))
         .background(VaultColor.card, in: RoundedRectangle(cornerRadius: VaultRadius.hero, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: VaultRadius.hero, style: .continuous)
             .strokeBorder(VaultColor.hairline, lineWidth: 1))

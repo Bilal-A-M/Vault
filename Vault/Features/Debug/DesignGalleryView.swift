@@ -25,7 +25,7 @@ struct DesignGalleryView: View {
                     VaultDialCard(totalCents: 3_528_000,
                                   goals: MockData.goals.map { DialGoal(goal: $0, saved: VaultMath.saved(goalID: $0.id, in: MockData.entries)) },
                                   syncStatus: .synced(.now), partnerName: "Hiba",
-                                     hideAmounts: $hide, onAdd: {}, onWithdraw: {})
+                                     hideAmounts: $hide)
                 }
                 group("Buttons") {
                     Button {} label: { Label("Add deposit", systemImage: "plus") }.buttonStyle(.vaultPrimary)

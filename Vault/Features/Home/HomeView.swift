@@ -19,11 +19,9 @@ struct HomeView: View {
                         partnerName: store.partner?.name ?? "",
                         isEmpty: store.entries.isEmpty,
                         hideAmounts: $store.hideAmounts,
-                        onAdd: { router.addDeposit() },
-                        onWithdraw: { router.logWithdrawal() },
                         onOpenGoal: { router.homePath.append(.goal($0)) })
                     if store.entries.isEmpty {
-                        Text("Log your first deposit and it shows up here, on both your phones.")
+                        Text("Tap ＋ to log your first deposit. It shows up here, on both your phones.")
                             .font(.subheadline).foregroundStyle(VaultColor.textSecondary)
                             .padding(.horizontal, 4)
                             .padding(.top, -8)
