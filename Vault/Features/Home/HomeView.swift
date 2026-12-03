@@ -92,19 +92,24 @@ private struct OfflineBanner: View {
 /// "November +$1,450" with the two-person split.
 private struct MonthCard: View {
     @Environment(VaultStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let month = VaultMath.entries(store.entries, inMonthOf: .now)
         let shares = VaultMath.shares(month, people: store.people)
+        // At accessibility text sizes the rows stack, so nothing wraps mid-word.
+        let large = typeSize.isAccessibilitySize
+        let row = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+                        : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
         VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline) {
+            row {
                 Text(Date.now.formatted(.dateTime.month(.wide))).font(.headline)
-                Spacer()
+                if !large { Spacer() }
                 MoneyText(cents: VaultMath.total(month), style: .row, fraction: .never, signed: true)
             }
             .foregroundStyle(VaultColor.textPrimary)
             ContributionBar(shares: shares)
-            HStack {
+            row {
                 ForEach(shares) { share in
                     HStack(spacing: 7) {
                         Circle().fill(share.person.color.solid).frame(width: 8, height: 8)
@@ -112,7 +117,7 @@ private struct MonthCard: View {
                         MoneyText(cents: share.cents, style: .row, fraction: .never)
                             .foregroundStyle(VaultColor.textSecondary)
                     }
-                    if share.id != shares.last?.id { Spacer() }
+                    if !large && share.id != shares.last?.id { Spacer() }
                 }
             }
             .font(.subheadline)

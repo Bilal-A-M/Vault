@@ -102,6 +102,10 @@ struct GoalDial: View {
     @State private var selected: Int?
     @State private var lastAngle: Double?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Until someone spins the dial on this phone, the summary line says how.
+    @AppStorage("dial.hasSpun") private var hasSpun = false
+    /// The dial nudges itself once, ever, to show that it turns.
+    @AppStorage("dial.hasWiggled") private var hasWiggled = false
 
     private var count: Int { goals.count }
     private var segment: Double { 360 / Double(max(count, 1)) }
@@ -151,8 +155,10 @@ struct GoalDial: View {
         }
         .onChange(of: count) { _, _ in reset(animated: false) }
         .onChange(of: selected) { _, index in
+            if index != nil { hasSpun = true }
             onSelect(index.flatMap { goals.indices.contains($0) ? goals[$0].id : nil })
         }
+        .task { await wiggleOnce() }
         // Leaving Home (another tab, or into a goal) puts the dial back on the total.
         .onDisappear { reset(animated: false) }
     }
@@ -284,11 +290,25 @@ struct GoalDial: View {
     }
 
     private var summary: String {
+        if count > 0 && !hasSpun { return "Spin to see goals" }
         switch count {
-        case 0: "No goals yet"
-        case 1: "1 goal · \(wholePercent(overall))"
-        default: "\(count) goals · \(wholePercent(overall))"
+        case 0: return "No goals yet"
+        case 1: return "1 goal · \(wholePercent(overall))"
+        default: return "\(count) goals · \(wholePercent(overall))"
         }
+    }
+
+    /// First time on this phone: turn a little past the first goal and settle
+    /// back, so the dial reads as something that turns.
+    private func wiggleOnce() async {
+        guard count > 1, !hasWiggled, !reduceMotion else { return }
+        try? await Task.sleep(for: .milliseconds(700))
+        guard selected == nil, lastAngle == nil else { return }
+        hasWiggled = true
+        withAnimation(.easeOut(duration: 0.35)) { rotation = -18 }
+        try? await Task.sleep(for: .milliseconds(380))
+        guard selected == nil, lastAngle == nil else { return }
+        withAnimation(.spring(duration: 0.6, bounce: 0.4)) { rotation = 0 }
     }
 
     private var accessibilityValue: String {
@@ -296,7 +316,8 @@ struct GoalDial: View {
             let item = goals[selected]
             return "\(item.goal.name), \(item.reached ? "reached" : wholePercent(item.progress))"
         }
-        return "Total, \(summary)"
+        let goalsLine = count == 0 ? "no goals yet" : "\(count) goal\(count == 1 ? "" : "s"), \(wholePercent(overall))"
+        return "Total, \(goalsLine)"
     }
 
     // MARK: Spinning

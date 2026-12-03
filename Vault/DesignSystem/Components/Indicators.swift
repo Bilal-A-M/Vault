@@ -57,13 +57,15 @@ struct GoalRing: View {
 struct ContributionBar: View {
     let shares: [ContributionShare]
     var height: CGFloat = 8
+    /// "Hide balance" hides the split too: proportions would give it away.
+    @Environment(\.hideAmounts) private var hidden
 
     private var total: Int { shares.reduce(0) { $0 + max($1.cents, 0) } }
 
     var body: some View {
         GeometryReader { geo in
             HStack(spacing: 3) {
-                if total == 0 {
+                if total == 0 || hidden {
                     Capsule().fill(VaultColor.track)
                 } else {
                     let visible = shares.filter { $0.cents > 0 }
@@ -79,7 +81,7 @@ struct ContributionBar: View {
         .frame(height: height)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Contribution split")
-        .accessibilityValue(shares.map { share in
+        .accessibilityValue(hidden ? "Hidden" : shares.map { share in
             let pct = total > 0 ? Int((Double(max(share.cents, 0)) / Double(total) * 100).rounded()) : 0
             return "\(share.person.name) \(pct) percent"
         }.joined(separator: ", "))
