@@ -127,6 +127,8 @@ struct NewTag: View {
             .padding(.horizontal, 7)
             .padding(.vertical, 1)
             .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(VaultColor.accent.opacity(0.45), lineWidth: 1))
+            .lineLimit(1)
+            .fixedSize()
     }
 }
 

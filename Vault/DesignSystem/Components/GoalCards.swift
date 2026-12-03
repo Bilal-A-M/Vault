@@ -5,20 +5,26 @@ struct GoalCardCompact: View {
     let goal: Goal
     let saved: Int
     var fresh: Milestone? = nil
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var progress: Double { VaultMath.progress(saved: saved, target: goal.targetCents) }
+    /// Accessibility text sizes: a wider card whose lines stack instead of
+    /// sharing a row, so names and amounts never truncate to "V…".
+    private var large: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
+        let stack = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                          : AnyLayout(HStackLayout(alignment: .top))
         VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .top) {
+            stack {
                 GoalRing(goal: goal, progress: progress)
-                Spacer()
+                if !large { Spacer() }
                 if let fresh { MilestoneBadge(milestone: fresh, fresh: true) }
             }
             VStack(alignment: .leading, spacing: 3) {
-                HStack {
-                    Text(goal.name).font(.subheadline.weight(.semibold)).lineLimit(1)
-                    Spacer(minLength: 4)
+                (large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout())) {
+                    Text(goal.name).font(.subheadline.weight(.semibold)).lineLimit(large ? 3 : 1)
+                    if !large { Spacer(minLength: 4) }
                     if progress < 1 {
                         Text("\(Int((progress * 100).rounded(.down)))%").font(.subheadline)
                             .foregroundStyle(VaultColor.textSecondary).monospacedDigit()
@@ -29,7 +35,7 @@ struct GoalCardCompact: View {
             }
         }
         .padding(16)
-        .frame(width: 160, alignment: .leading)
+        .frame(width: large ? 280 : 160, alignment: .leading)
         .background(VaultColor.card, in: RoundedRectangle(cornerRadius: VaultRadius.card, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: VaultRadius.card, style: .continuous).strokeBorder(VaultColor.hairline))
     }
@@ -40,21 +46,28 @@ struct GoalCardCompact: View {
         } else if let next = Milestone.allCases.first(where: { progress < $0.fraction }),
                   next.fraction - progress < 0.05 {
             // Close to the next milestone: say how close, in lime.
-            HStack(spacing: 3) {
+            flow {
                 MoneyText(cents: Int(Double(goal.targetCents) * next.fraction) - saved, style: .caption, fraction: .never)
                 Text("to \(next.label)")
             }
             .font(.footnote.weight(.medium))
             .foregroundStyle(VaultColor.progress)
         } else {
-            HStack(spacing: 3) {
+            flow {
                 MoneyText(cents: saved, style: .caption, fraction: .never)
-                Text("of")
-                MoneyText(cents: goal.targetCents, style: .caption, fraction: .never)
+                HStack(spacing: 3) {
+                    Text("of")
+                    MoneyText(cents: goal.targetCents, style: .caption, fraction: .never)
+                }
             }
             .font(.footnote)
             .foregroundStyle(VaultColor.textSecondary)
         }
+    }
+
+    /// A run of short pieces: one line normally, one per line when large.
+    private var flow: AnyLayout {
+        large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 3))
     }
 }
 

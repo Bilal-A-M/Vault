@@ -15,24 +15,46 @@ struct ActivityRow: View {
     var ownerID: Person.ID? = nil
     /// On a goal's page, show a move as + or − for that goal.
     var goalContext: Goal.ID? = nil
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 12) {
-            if let person { PersonAvatar(person: person, size: 40) }
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 8) {
-                    Text(title).font(.body).foregroundStyle(VaultColor.textPrimary).lineLimit(1)
-                    if isNew { NewTag() }
+        Group {
+            if typeSize.isAccessibilitySize {
+                // Accessibility text sizes: avatar and title on one line, then
+                // the details and the amount underneath, each free to wrap.
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(alignment: .center, spacing: 12) {
+                        if let person { PersonAvatar(person: person, size: 40) }
+                        if isNew { NewTag() }
+                        Spacer(minLength: 0)
+                    }
+                    Text(title).font(.body).foregroundStyle(VaultColor.textPrimary)
+                    subtitle
+                    amountText
                 }
-                subtitle
+            } else {
+                HStack(spacing: 12) {
+                    if let person { PersonAvatar(person: person, size: 40) }
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 8) {
+                            Text(title).font(.body).foregroundStyle(VaultColor.textPrimary).lineLimit(1)
+                            if isNew { NewTag() }
+                        }
+                        subtitle
+                    }
+                    Spacer(minLength: 8)
+                    amountText
+                }
             }
-            Spacer(minLength: 8)
-            MoneyText(cents: amount, style: .row, signed: !entry.isMove || goalContext != nil)
-                .foregroundStyle(VaultColor.textPrimary)
         }
         .padding(.vertical, 10)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    private var amountText: some View {
+        MoneyText(cents: amount, style: .row, signed: !entry.isMove || goalContext != nil)
+            .foregroundStyle(VaultColor.textPrimary)
     }
 
     /// Signed for deposits, withdrawals and moves seen from one goal; a move
@@ -58,11 +80,15 @@ struct ActivityRow: View {
     }
 
     @ViewBuilder private var subtitle: some View {
-        HStack(spacing: 4) {
-            Text(subtitleText).lineLimit(1)
+        let large = typeSize.isAccessibilitySize
+        (large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 4))) {
+            Text(large ? subtitleText.replacingOccurrences(of: " ·", with: "", options: .anchored.union(.backwards)) : subtitleText)
+                .lineLimit(large ? nil : 1)
             if let effect {
-                Image(systemName: "star.fill").font(.caption2).foregroundStyle(VaultColor.progress)
-                Text(effect).fontWeight(.semibold).foregroundStyle(VaultColor.progress).lineLimit(1)
+                HStack(spacing: 4) {
+                    Image(systemName: "star.fill").font(.caption2).foregroundStyle(VaultColor.progress)
+                    Text(effect).fontWeight(.semibold).foregroundStyle(VaultColor.progress).lineLimit(large ? nil : 1)
+                }
             }
         }
         .font(.footnote)
