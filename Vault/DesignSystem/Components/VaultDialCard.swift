@@ -123,6 +123,8 @@ struct GoalDial: View {
             if let selected, goals.indices.contains(selected) { onOpenGoal(goals[selected].id) }
         }
         .onChange(of: count) { _, _ in reset(animated: false) }
+        // Leaving Home (another tab, or into a goal) puts the dial back on the total.
+        .onDisappear { reset(animated: false) }
     }
 
     // MARK: Ring
@@ -182,6 +184,21 @@ struct GoalDial: View {
             }
             .buttonStyle(.plain)
             .transition(.opacity)
+            .overlay(alignment: .bottom) {
+                Button { reset() } label: {
+                    Label("Total", systemImage: "arrow.uturn.backward")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(VaultColor.accent)
+                        .padding(.horizontal, 10)
+                        .frame(minHeight: 28)
+                        .background(VaultColor.raised, in: Capsule())
+                        .contentShape(Rectangle().inset(by: -8))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Show total")
+                .offset(y: 40)
+                .transition(.opacity)
+            }
         } else {
             VStack(spacing: 4) {
                 MoneyText(cents: totalCents, style: .large)
