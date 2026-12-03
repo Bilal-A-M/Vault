@@ -21,8 +21,10 @@ struct DesignGalleryView: View {
                     MoneyText(cents: 145_000, style: .title, signed: true)
                     MoneyText(cents: -12_550, style: .row, signed: true)
                 }
-                group("Black Card") {
-                    MetalBalanceCard(totalCents: 3_528_000, syncStatus: .synced(.now), partnerName: "Hiba",
+                group("Vault dial") {
+                    VaultDialCard(totalCents: 3_528_000,
+                                  goals: MockData.goals.map { DialGoal(goal: $0, saved: VaultMath.saved(goalID: $0.id, in: MockData.entries)) },
+                                  syncStatus: .synced(.now), partnerName: "Hiba",
                                      hideAmounts: $hide, onAdd: {}, onWithdraw: {})
                 }
                 group("Buttons") {

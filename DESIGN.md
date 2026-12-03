@@ -154,7 +154,8 @@ celebrated in full only once.
 
 Rejected along the way, by the user: champagne gold as the accent, ambient
 colour glows, glass/frosted cards, gradient text, a custom floating tab bar,
-and the vault-dial pattern inside the hero card.
+and the brushed-metal hero panel (December 2026: it clashed with the flat
+cards around it, so the hero became the vault dial).
 
 **Key Characteristics:**
 - Dark-first, near-black ground with graphite cards and hairline edges.
@@ -227,16 +228,14 @@ A single-column, fluid iPhone layout with a 20pt page margin. The two target pho
 Depth comes from tonal layering (black ground, graphite cards, raised graphite controls) and hairline edges, not from shadows. The one exception is the hero card, which is treated as a physical object.
 
 ### Shadow Vocabulary
-- **Hero card** (`inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(0,0,0,.6), 0 30px 50px -24px rgba(0,0,0,1)`): a bright top edge, a dark lower edge and a long soft drop, so the card reads as a slab of metal.
+- **Hero card** (black at 8% in light, 50% in dark, 22pt blur, 12pt down): one soft drop so the dial card sits just above the page.
 - **Primary button** (`inset 0 1px 0 rgba(255,255,255,.6), 0 8px 18px -10px rgba(0,0,0,.9)`): a lit top bevel on the platinum gradient.
 
-### The Black Card material (build notes)
-The hero card is split in two. The top panel is visibly brushed gunmetal: a diagonal sheen (white at 10% around 40%), horizontal brushed grain (alternating 1pt lines of 5% white and 6% black every 4pt), and a base gradient from `#3A3D44` to `#1D1F23`, with a 1pt top highlight at 24% white. It holds "Saved together", a sync pill, the total in white and a hide-balance eye button. The bottom strip is flat `#141519` with two equal buttons: "Add deposit" in brushed platinum and "Log withdrawal" in quiet graphite (only "Add deposit" on the empty state). The sync pill always states its time ("Synced · just now", "Synced 2h ago"). In light mode the card turns to brushed silver: a gradient from `#FCFCFD` to `#E1E4E9`, grain of 55% white and 3.5% black lines, a 60% white sheen, ink text (`#141416`, labels `#4A505A`), a white strip, and the light graphite primary button, with a softer 14% drop shadow. In SwiftUI, build the grain as a tiled image or a `Canvas` of thin lines so it survives on device.
+### The vault dial (build notes)
+The hero card is a flat card (card colour, hairline edge, 26pt corners, the one soft shadow) holding a safe dial. The header row has "Saved together", the sync pill and the hide-balance eye. Below it, the dial: 72 fine ticks in tertiary text (a longer one every 30°) around a ring split into equal arcs, one per goal in sorted order, each a 7% track with a lime fill for that goal's progress (butt caps, small gaps between arcs; a plain track when there are no goals). A fixed ink index mark sits above the dial at 12 o'clock. The centre shows the total in Sora (large) and "4 goals · 50%", where the percentage counts each goal up to its target. Dragging spins the ticks and arcs together; on release the nearest goal snaps under the mark (spring, with a selection haptic) and the centre switches to that goal: icon and name with a chevron, its saved amount, and "of $target · 78%" with the percentage in lime. The other arcs dim to 35%. Tapping the ring steps to the next goal and, after the last, back to the total; tapping the centre opens the selected goal. VoiceOver treats the dial as one adjustable element (swipe up or down to move between goals) with an "Open goal" action. Under Reduce Motion the dial jumps instead of spinning. Below the dial sit "Add deposit" (platinum) and "Log withdrawal" (graphite); only "Add deposit" on the empty state. The sync pill always states its time ("Synced · just now", "Synced 2h ago").
 
 ### Named Rules
-**The One Object Rule.** Only the hero card gets material and a drop shadow. Every other surface is flat graphite.
-
-**The Readable Metal Rule.** Text on gunmetal is white or near-white (`#D5D8DE` minimum); text on silver is ink (`#4A505A` minimum). Never put light text on light metal or dark text on dark metal.
+**The One Object Rule.** Only the hero card gets a drop shadow. Every other surface is flat graphite.
 
 ## Shapes
 
@@ -246,7 +245,7 @@ Soft, continuous corners throughout, larger for bigger surfaces: 26pt for the he
 
 ### Buttons
 - **Shape:** gently rounded (15pt), 54pt tall, full width.
-- **Primary:** brushed platinum gradient with ink text and a plus icon where it adds; one per screen. On the Dashboard it is the "Add deposit" button in the hero card's strip, beside a graphite "Log withdrawal" that opens the same sheet preset to Withdrawal.
+- **Primary:** brushed platinum gradient with ink text and a plus icon where it adds; one per screen. On the Dashboard it is the "Add deposit" button under the vault dial, beside a graphite "Log withdrawal" that opens the same sheet preset to Withdrawal.
 - **Add (floating):** the round glass ＋ beside the tab bar, always visible. On Home, the hero card's "Add deposit" is the in-context version of the same action.
 - **Text buttons and links:** platinum, 600 weight, with a chevron when they navigate ("See all 4 ›").
 
@@ -294,7 +293,7 @@ A platinum pill with a star and the percentage ("★ 75%"), shown on a goal card
 ### Don't:
 - **Don't** use gold or any warm metallic accent.
 - **Don't** add ambient colour glows, glow filters, glass/frosted cards or gradient text.
-- **Don't** bring back the vault-dial pattern inside the hero card; the dial lives only in the logo, widgets and notification icon.
+- **Don't** put brushed metal, grain or sheen back on the hero card; its character comes from the dial.
 - **Don't** give goals their own colours; goals are told apart by icon.
 - **Don't** use lime on buttons, links or anything that is not progress, or in light mode on white (it fails contrast there).
 - **Don't** add more than four tabs to the floating bar, or put anything but Add deposit in the round button.

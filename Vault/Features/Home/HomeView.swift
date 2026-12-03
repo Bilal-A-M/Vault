@@ -12,14 +12,16 @@ struct HomeView: View {
                     HomeSkeleton()
                 } else {
                     if case .offline = store.syncStatus { OfflineBanner(partner: store.partner?.name ?? "your partner") }
-                    MetalBalanceCard(
+                    VaultDialCard(
                         totalCents: store.totalCents,
+                        goals: store.sortedGoals.map { DialGoal(goal: $0, saved: store.saved($0)) },
                         syncStatus: store.syncStatus,
                         partnerName: store.partner?.name ?? "",
                         isEmpty: store.entries.isEmpty,
                         hideAmounts: $store.hideAmounts,
                         onAdd: { router.addDeposit() },
-                        onWithdraw: { router.logWithdrawal() })
+                        onWithdraw: { router.logWithdrawal() },
+                        onOpenGoal: { router.homePath.append(.goal($0)) })
                     if store.entries.isEmpty {
                         Text("Log your first deposit and it shows up here, on both your phones.")
                             .font(.subheadline).foregroundStyle(VaultColor.textSecondary)
