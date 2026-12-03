@@ -3,6 +3,8 @@ import SwiftUI
 struct HomeView: View {
     @Environment(VaultStore.self) private var store
     @Environment(AppRouter.self) private var router
+    /// The goal under the dial's index mark; the Goals strip follows it.
+    @State private var dialGoal: Goal.ID?
 
     var body: some View {
         @Bindable var store = store
@@ -19,7 +21,8 @@ struct HomeView: View {
                         partnerName: store.partner?.name ?? "",
                         isEmpty: store.entries.isEmpty,
                         hideAmounts: $store.hideAmounts,
-                        onOpenGoal: { router.homePath.append(.goal($0)) })
+                        onOpenGoal: { router.homePath.append(.goal($0)) },
+                        onSelect: { dialGoal = $0 })
                     if store.entries.isEmpty {
                         Text("Tap ＋ to log your first deposit. It shows up here, on both your phones.")
                             .font(.subheadline).foregroundStyle(VaultColor.textSecondary)
@@ -28,7 +31,7 @@ struct HomeView: View {
                     } else {
                         MonthCard()
                     }
-                    GoalsStrip()
+                    GoalsStrip(focus: dialGoal)
                     if !store.entries.isEmpty { RecentActivity() }
                 }
             }
@@ -119,8 +122,12 @@ private struct MonthCard: View {
 }
 
 private struct GoalsStrip: View {
+    /// Set by the dial: scroll this goal's card into view.
+    var focus: Goal.ID?
     @Environment(VaultStore.self) private var store
     @Environment(AppRouter.self) private var router
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var position: Goal.ID?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -154,11 +161,18 @@ private struct GoalsStrip: View {
                                 GoalCardCompact(goal: goal, saved: store.saved(goal), fresh: store.freshMilestone(for: goal))
                             }
                             .buttonStyle(.plain)
+                            .id(goal.id)
                         }
                     }
-                    .padding(.horizontal, VaultSpace.page)
+                    .scrollTargetLayout()
                 }
+                .contentMargins(.horizontal, VaultSpace.page, for: .scrollContent)
+                .scrollPosition(id: $position, anchor: .leading)
                 .padding(.horizontal, -VaultSpace.page)
+                .onChange(of: focus) { _, id in
+                    let target = id ?? store.sortedGoals.first?.id
+                    if reduceMotion { position = target } else { withAnimation(.snappy) { position = target } }
+                }
             }
         }
     }
