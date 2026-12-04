@@ -33,7 +33,6 @@ struct VaultDialCard: View {
             .frame(maxWidth: 320)
             .frame(maxWidth: .infinity)
             .padding(.top, 8)
-            .padding(.bottom, 12)
     }
 }
 

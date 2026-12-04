@@ -96,6 +96,9 @@ struct MoneyText: View {
 enum VaultSpace {
     static let page: CGFloat = 20
     static let section: CGFloat = 24
+    /// Between Home's groups (dial + month, Goals, Recent activity): wider
+    /// than the tight gaps inside a group, so the groups read apart.
+    static let group: CGFloat = 36
     static let card: CGFloat = 18
 }
 

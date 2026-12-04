@@ -9,25 +9,30 @@ struct HomeView: View {
     var body: some View {
         @Bindable var store = store
         ScrollView {
-            VStack(alignment: .leading, spacing: VaultSpace.section) {
+            VStack(alignment: .leading, spacing: VaultSpace.group) {
                 if store.isLoading {
                     HomeSkeleton()
                 } else {
                     if case .offline = store.syncStatus { OfflineBanner(partner: store.partner?.name ?? "your partner") }
-                    VaultDialCard(
-                        totalCents: store.totalCents,
-                        goals: store.sortedGoals.map { DialGoal(goal: $0, saved: store.saved($0)) },
-                        isEmpty: store.entries.isEmpty,
-                        onOpenGoal: { router.homePath.append(.goal($0)) },
-                        onSelect: { dialGoal = $0 })
-                    if store.entries.isEmpty {
-                        Text("Tap ＋ to log your first deposit. It shows up here, on both your phones.")
-                            .font(.subheadline).foregroundStyle(VaultColor.textSecondary)
-                            .padding(.horizontal, 4)
-                            .padding(.top, -8)
-                    } else {
-                        MonthCard()
+                    // The dial and this month's split are one group: the
+                    // month sits right under the dial as its caption, unboxed.
+                    VStack(spacing: 12) {
+                        VaultDialCard(
+                            totalCents: store.totalCents,
+                            goals: store.sortedGoals.map { DialGoal(goal: $0, saved: store.saved($0)) },
+                            isEmpty: store.entries.isEmpty,
+                            onOpenGoal: { router.homePath.append(.goal($0)) },
+                            onSelect: { dialGoal = $0 })
+                        if store.entries.isEmpty {
+                            Text("Tap ＋ to log your first deposit. It shows up here, on both your phones.")
+                                .font(.subheadline).foregroundStyle(VaultColor.textSecondary)
+                                .multilineTextAlignment(.center)
+                                .frame(maxWidth: 320)
+                        } else {
+                            MonthSummary()
+                        }
                     }
+                    .frame(maxWidth: .infinity)
                     GoalsStrip(focus: dialGoal)
                     if !store.entries.isEmpty { RecentActivity() }
                 }
@@ -96,8 +101,9 @@ private struct OfflineBanner: View {
     }
 }
 
-/// "November +$1,450" with the two-person split.
-private struct MonthCard: View {
+/// "December +$326" with the two-person split, set straight on the page
+/// under the dial and kept to the dial's width so the two read as one object.
+private struct MonthSummary: View {
     @Environment(VaultStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -129,7 +135,7 @@ private struct MonthCard: View {
             }
             .font(.subheadline)
         }
-        .vaultCard()
+        .frame(maxWidth: large ? .infinity : 320)
     }
 }
 
@@ -225,9 +231,15 @@ private struct RecentActivity: View {
 
 private struct HomeSkeleton: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: VaultSpace.section) {
-            SkeletonBlock(height: 190, radius: VaultRadius.hero)
-            SkeletonBlock(height: 96, radius: VaultRadius.card)
+        VStack(alignment: .leading, spacing: VaultSpace.group) {
+            // Same shapes as the loaded page: a round dial, then the month.
+            VStack(spacing: 12) {
+                Circle().fill(VaultColor.raised)
+                    .frame(maxWidth: 280).aspectRatio(1, contentMode: .fit)
+                    .padding(.top, 40)
+                SkeletonBlock(height: 64, width: 320, radius: VaultRadius.list)
+            }
+            .frame(maxWidth: .infinity)
             HStack(spacing: 12) {
                 SkeletonBlock(height: 150, width: 160, radius: VaultRadius.card)
                 SkeletonBlock(height: 150, width: 160, radius: VaultRadius.card)

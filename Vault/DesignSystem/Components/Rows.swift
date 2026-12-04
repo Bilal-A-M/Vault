@@ -81,13 +81,15 @@ struct ActivityRow: View {
 
     @ViewBuilder private var subtitle: some View {
         let large = typeSize.isAccessibilitySize
-        (large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 4))) {
-            Text(large ? subtitleText.replacingOccurrences(of: " ·", with: "", options: .anchored.union(.backwards)) : subtitleText)
+        // A milestone gets its own line so neither it nor the details get cut off.
+        let stacked = large || effect != nil
+        (stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 4))) {
+            Text(subtitleText)
                 .lineLimit(large ? nil : 1)
             if let effect {
-                HStack(spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Image(systemName: "star.fill").font(.caption2).foregroundStyle(VaultColor.progress)
-                    Text(effect).fontWeight(.semibold).foregroundStyle(VaultColor.progress).lineLimit(large ? nil : 1)
+                    Text(effect).fontWeight(.semibold).foregroundStyle(VaultColor.progress).lineLimit(large ? nil : 2)
                 }
             }
         }
@@ -108,7 +110,7 @@ struct ActivityRow: View {
             parts.append(goal.name)
         }
         parts.append(Self.day(entry.date))
-        return parts.filter { !$0.isEmpty }.joined(separator: " · ") + (effect == nil ? "" : " ·")
+        return parts.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     static func day(_ date: Date) -> String {
