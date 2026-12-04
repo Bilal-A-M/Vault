@@ -281,6 +281,9 @@ The eye button on the hero card hides every dollar amount on the screen (total, 
 ### Milestone badge (signature)
 A platinum pill with a star and the percentage ("★ 75%"), shown on a goal card until the new milestone has been seen. Earned milestones on goal screens are tinted platinum pills; unearned ones are outlined.
 
+### App icon
+The vault dial on flat graphite (#16181C): a platinum index mark at 12 o'clock pointing down, 24 ticks (long platinum ones every 45°, short dim ones between), and a lime arc about 62% round a dark track, with round caps, drawn clockwise from 12 o'clock. No gradient, no shadow, no text. The dark variant uses a deeper graphite; the tinted variant is grayscale on black so iOS can tint it. The 1024px PNGs (no alpha) are drawn in code: `swift tools/render_icon.swift Vault/Resources/Assets.xcassets/AppIcon.appiconset`.
+
 ## Do's and Don'ts
 
 ### Do:

@@ -37,6 +37,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bilalmemon.vault
         PRODUCT_NAME: Vault
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         MARKETING_VERSION: "0.2.0"
         CURRENT_PROJECT_VERSION: "1"
         ENABLE_PREVIEWS: YES
