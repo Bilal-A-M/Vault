@@ -17,10 +17,7 @@ struct HomeView: View {
                     VaultDialCard(
                         totalCents: store.totalCents,
                         goals: store.sortedGoals.map { DialGoal(goal: $0, saved: store.saved($0)) },
-                        syncStatus: store.syncStatus,
-                        partnerName: store.partner?.name ?? "",
                         isEmpty: store.entries.isEmpty,
-                        hideAmounts: $store.hideAmounts,
                         onOpenGoal: { router.homePath.append(.goal($0)) },
                         onSelect: { dialGoal = $0 })
                     if store.entries.isEmpty {
@@ -40,6 +37,7 @@ struct HomeView: View {
         }
         .background(VaultColor.background)
         .navigationTitle("Hi, \(store.owner?.name ?? "there")")
+        .navigationSubtitle(SyncPill.label(store.syncStatus))
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 NavigationLink(value: Route.settings) {
@@ -47,6 +45,15 @@ struct HomeView: View {
                 }
                 .accessibilityLabel("People and settings")
             }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    store.hideAmounts.toggle()
+                } label: {
+                    Image(systemName: store.hideAmounts ? "eye.slash" : "eye")
+                }
+                .accessibilityLabel(store.hideAmounts ? "Show balance" : "Hide balance")
+            }
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink(value: Route.settings) {
                     Image(systemName: "slider.horizontal.3")

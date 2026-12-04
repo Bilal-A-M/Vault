@@ -21,67 +21,19 @@ private func wholePercent(_ value: Double) -> String {
 struct VaultDialCard: View {
     let totalCents: Int
     let goals: [DialGoal]
-    let syncStatus: SyncStatus
-    let partnerName: String
     var isEmpty = false
-    @Binding var hideAmounts: Bool
     var onOpenGoal: (Goal.ID) -> Void = { _ in }
     var onSelect: (Goal.ID?) -> Void = { _ in }
 
-    @Environment(\.dynamicTypeSize) private var typeSize
-
     var body: some View {
-        // No card: the dial sits straight on the page. The header lines up
-        // with the page margin and the extra space below sets it apart.
-        VStack(spacing: 18) {
-            header
-            GoalDial(totalCents: totalCents, goals: goals, isEmpty: isEmpty,
-                     onOpenGoal: onOpenGoal, onSelect: onSelect)
-                .frame(maxWidth: 320)
-        }
-        .padding(.bottom, 12)
-    }
-
-    /// One row normally; at accessibility text sizes the sync pill moves to
-    /// its own line so nothing wraps letter by letter.
-    @ViewBuilder private var header: some View {
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    title
-                    Spacer(minLength: 8)
-                    eye
-                }
-                SyncPill(status: syncStatus, partnerName: partnerName)
-            }
-            .padding(.trailing, -8)
-        } else {
-            HStack {
-                title
-                Spacer()
-                SyncPill(status: syncStatus, partnerName: partnerName)
-                eye
-            }
-            .padding(.trailing, -8)
-        }
-    }
-
-    private var title: some View {
-        Text("Saved together").font(.subheadline).foregroundStyle(VaultColor.textSecondary)
-            .lineLimit(1)
-            .minimumScaleFactor(0.75)
-    }
-
-    private var eye: some View {
-        Button {
-            hideAmounts.toggle()
-        } label: {
-            Image(systemName: hideAmounts ? "eye.slash" : "eye")
-                .font(.body)
-                .foregroundStyle(VaultColor.textSecondary)
-                .frame(width: 44, height: 44)
-        }
-        .accessibilityLabel(hideAmounts ? "Show balance" : "Hide balance")
+        // No card and no header: the dial sits straight on the page under the
+        // greeting. Sync status and the hide-balance eye live in the nav bar.
+        GoalDial(totalCents: totalCents, goals: goals, isEmpty: isEmpty,
+                 onOpenGoal: onOpenGoal, onSelect: onSelect)
+            .frame(maxWidth: 320)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 8)
+            .padding(.bottom, 12)
     }
 }
 
@@ -209,7 +161,7 @@ struct GoalDial: View {
                     .foregroundStyle(item.reached ? VaultColor.progress
                                      : (selected == nil || isSelected ? VaultColor.textPrimary : VaultColor.textTertiary))
                     .frame(width: badge, height: badge)
-                    .background(VaultColor.card, in: Circle())
+                    .background(VaultColor.background, in: Circle())
                     .modifier(Orbit(angle: (Double(index) + 0.5) * segment + rotation, radius: radius))
             }
         }

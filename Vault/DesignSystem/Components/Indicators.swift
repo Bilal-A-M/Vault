@@ -160,7 +160,10 @@ struct SyncPill: View {
         }
     }
 
-    private var text: String {
+    private var text: String { Self.label(status) }
+
+    /// Short status line, also used as Home's navigation subtitle.
+    static func label(_ status: SyncStatus) -> String {
         switch status {
         case .synced(let date): "Synced · \(Self.relative(date))"
         case .syncing: "Syncing…"

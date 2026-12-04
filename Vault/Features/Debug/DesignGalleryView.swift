@@ -4,7 +4,6 @@ import SwiftUI
 /// Settings → Preview & debug, or use the previews below for light and dark.
 struct DesignGalleryView: View {
     @State private var cents = 20_000
-    @State private var hide = false
 
     var body: some View {
         ScrollView {
@@ -23,9 +22,7 @@ struct DesignGalleryView: View {
                 }
                 group("Vault dial") {
                     VaultDialCard(totalCents: 3_528_000,
-                                  goals: MockData.goals.map { DialGoal(goal: $0, saved: VaultMath.saved(goalID: $0.id, in: MockData.entries)) },
-                                  syncStatus: .synced(.now), partnerName: "Hiba",
-                                     hideAmounts: $hide)
+                                  goals: MockData.goals.map { DialGoal(goal: $0, saved: VaultMath.saved(goalID: $0.id, in: MockData.entries)) })
                 }
                 group("Buttons") {
                     Button {} label: { Label("Add deposit", systemImage: "plus") }.buttonStyle(.vaultPrimary)
