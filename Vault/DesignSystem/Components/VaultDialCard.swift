@@ -28,21 +28,18 @@ struct VaultDialCard: View {
     var onOpenGoal: (Goal.ID) -> Void = { _ in }
     var onSelect: (Goal.ID?) -> Void = { _ in }
 
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(spacing: 14) {
+        // No card: the dial sits straight on the page. The header lines up
+        // with the page margin and the extra space below sets it apart.
+        VStack(spacing: 18) {
             header
             GoalDial(totalCents: totalCents, goals: goals, isEmpty: isEmpty,
                      onOpenGoal: onOpenGoal, onSelect: onSelect)
-                .frame(maxWidth: 300)
+                .frame(maxWidth: 320)
         }
-        .padding(EdgeInsets(top: 12, leading: 18, bottom: 22, trailing: 18))
-        .background(VaultColor.card, in: RoundedRectangle(cornerRadius: VaultRadius.hero, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: VaultRadius.hero, style: .continuous)
-            .strokeBorder(VaultColor.hairline, lineWidth: 1))
-        .shadow(color: .black.opacity(colorScheme == .dark ? 0.5 : 0.08), radius: 22, y: 12)
+        .padding(.bottom, 12)
     }
 
     /// One row normally; at accessibility text sizes the sync pill moves to

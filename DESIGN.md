@@ -99,10 +99,6 @@ components:
     backgroundColor: "{colors.graphite-card}"
     rounded: "{rounded.card}"
     padding: "{spacing.card}"
-  hero-card:
-    backgroundColor: "{colors.graphite-card}"
-    rounded: "{rounded.hero}"
-    padding: "{spacing.hero}"
   list-row:
     backgroundColor: "{colors.graphite-card}"
     textColor: "{colors.text-primary}"
@@ -221,25 +217,24 @@ A cool, metallic neutral palette with one platinum accent and two soft person co
 
 ## Layout
 
-A single-column, fluid iPhone layout with a 20pt page margin. The two target phones are the iPhone 18 Pro Max (440 × 956pt) and the iPhone 17 Pro (402 × 874pt); every screen stretches between them, charts scale with the width, and the Goals row simply shows more of the next card on the wider phone. Safe areas: content starts below the Dynamic Island (about 62pt from the top) and the tab bar keeps 34pt for the home indicator. Sections are separated by 24pt; cards pad 18pt (the hero 22pt); list rows are at least 44pt tall with 12pt vertical padding. Top-level tabs open with a 34pt large title that collapses to an inline title on scroll. Content keeps about 124pt clear at the bottom for the floating tab bar. The Goals row on the Dashboard is a horizontal scroller with 156pt cards that bleed off the right edge to signal more. A standard tab bar sits at the bottom with a translucent system material behind it.
+A single-column, fluid iPhone layout with a 20pt page margin. The two target phones are the iPhone 18 Pro Max (440 × 956pt) and the iPhone 17 Pro (402 × 874pt); every screen stretches between them, charts scale with the width, and the Goals row simply shows more of the next card on the wider phone. Safe areas: content starts below the Dynamic Island (about 62pt from the top) and the tab bar keeps 34pt for the home indicator. Sections are separated by 24pt; cards pad 18pt; list rows are at least 44pt tall with 12pt vertical padding. Top-level tabs open with a 34pt large title that collapses to an inline title on scroll. Content keeps about 124pt clear at the bottom for the floating tab bar. The Goals row on the Dashboard is a horizontal scroller with 156pt cards that bleed off the right edge to signal more. A standard tab bar sits at the bottom with a translucent system material behind it.
 
 ## Elevation & Depth
 
-Depth comes from tonal layering (black ground, graphite cards, raised graphite controls) and hairline edges, not from shadows. The one exception is the hero card, which is treated as a physical object.
+Depth comes from tonal layering (black ground, graphite cards, raised graphite controls) and hairline edges, not from shadows. The vault dial sits straight on the page with no card or shadow; its size and place at the top make it the main object.
 
 ### Shadow Vocabulary
-- **Hero card** (black at 8% in light, 50% in dark, 22pt blur, 12pt down): one soft drop so the dial card sits just above the page.
 - **Primary button** (`inset 0 1px 0 rgba(255,255,255,.6), 0 8px 18px -10px rgba(0,0,0,.9)`): a lit top bevel on the platinum gradient.
 
 ### The vault dial (build notes)
-The hero card is a flat card (card colour, hairline edge, 26pt corners, the one soft shadow) holding a safe dial. The header row has "Saved together", the sync pill and the hide-balance eye. Below it, the dial: 72 fine ticks in tertiary text (a longer one every 30°) around a ring split into equal arcs, one per goal in sorted order, each a 7% track with a lime fill for that goal's progress (round caps like every progress ring, with gaps wide enough for both caps; a plain track when there are no goals). Each goal's SF Symbol rides between the ticks and its arc in a small card-coloured disc (ticks are left out behind it), turns with the dial but stays upright, and dims when another goal is selected; a reached goal shows a lime check instead. A fixed ink index mark sits above the dial at 12 o'clock. The centre shows the total in Sora (large) and "4 goals · 49%", where the percentage counts each goal up to its target. Percentages on the dial round down to whole numbers, like the goal cards. Until someone has spun the dial on this phone, the summary line reads "Spin to see goals" instead, and the first time Home appears the dial turns itself 18° and springs back once (never under Reduce Motion). A sideways drag spins the ticks, arcs and icons together (a mostly vertical swipe that lands on the dial scrolls the page instead); once a spin starts it follows the finger all the way round, and on release the nearest goal snaps under the mark (spring, with a selection haptic) and the centre switches to that goal: icon and name with a chevron, its saved amount, and "of $target · 78%" with the percentage in lime. The other arcs dim to 35%. While a goal is showing, a small "Total" chip (↩, raised pill) under its numbers spins the dial back to the total. Tapping the ring steps to the next goal and, after the last, back to the total; tapping the centre opens the selected goal. Leaving Home (another tab, or into a goal) puts the dial back on the total, so Home always opens on it. The Goals strip below follows the dial, scrolling the selected goal's card to the front. At accessibility text sizes the sync pill drops to its own line under "Saved together". VoiceOver treats the dial as one adjustable element (swipe up or down to move between goals) with an "Open goal" action. Under Reduce Motion the dial jumps instead of spinning. The card holds no buttons: adding and logging happen from the round ＋ beside the tab bar (its sheet switches between Deposit and Withdrawal). The sync pill always states its time ("Synced · just now", "Synced 2h ago").
+The hero is a safe dial placed straight on the page, with no card, edge or shadow (December 2026: the card boxed in a circle). The dial is up to 320pt wide, with 18pt between the header and the dial and 12pt of extra space below. The header row lines up with the page margin and has "Saved together", the sync pill and the hide-balance eye. Below it, the dial: 72 fine ticks in tertiary text (a longer one every 30°) around a ring split into equal arcs, one per goal in sorted order, each a 7% track with a lime fill for that goal's progress (round caps like every progress ring, with gaps wide enough for both caps; a plain track when there are no goals). Each goal's SF Symbol rides between the ticks and its arc in a small card-coloured disc (ticks are left out behind it), turns with the dial but stays upright, and dims when another goal is selected; a reached goal shows a lime check instead. A fixed ink index mark sits above the dial at 12 o'clock. The centre shows the total in Sora (large) and "4 goals · 49%", where the percentage counts each goal up to its target. Percentages on the dial round down to whole numbers, like the goal cards. Until someone has spun the dial on this phone, the summary line reads "Spin to see goals" instead, and the first time Home appears the dial turns itself 18° and springs back once (never under Reduce Motion). A sideways drag spins the ticks, arcs and icons together (a mostly vertical swipe that lands on the dial scrolls the page instead); once a spin starts it follows the finger all the way round, and on release the nearest goal snaps under the mark (spring, with a selection haptic) and the centre switches to that goal: icon and name with a chevron, its saved amount, and "of $target · 78%" with the percentage in lime. The other arcs dim to 35%. While a goal is showing, a small "Total" chip (↩, raised pill) under its numbers spins the dial back to the total. Tapping the ring steps to the next goal and, after the last, back to the total; tapping the centre opens the selected goal. Leaving Home (another tab, or into a goal) puts the dial back on the total, so Home always opens on it. The Goals strip below follows the dial, scrolling the selected goal's card to the front. At accessibility text sizes the sync pill drops to its own line under "Saved together". VoiceOver treats the dial as one adjustable element (swipe up or down to move between goals) with an "Open goal" action. Under Reduce Motion the dial jumps instead of spinning. The dial has no buttons: adding and logging happen from the round ＋ beside the tab bar (its sheet switches between Deposit and Withdrawal). The sync pill always states its time ("Synced · just now", "Synced 2h ago").
 
 ### Named Rules
-**The One Object Rule.** Only the hero card gets a drop shadow. Every other surface is flat graphite.
+**The One Object Rule.** The dial is the one object on Home, and it stands out by size and position, not elevation. No surface gets a drop shadow (the primary button's bevel is the only shadow left); every surface is flat graphite.
 
 ## Shapes
 
-Soft, continuous corners throughout, larger for bigger surfaces: 26pt for the hero card, 22pt for cards, 15pt for primary buttons, 12pt for grouped lists, 9pt for segmented controls, and full pills for chips, badges and the add button. Progress is always a lime ring with round caps, drawn clockwise from 12 o'clock, on a 7% white track. Avatars are circles with a 1.5pt gradient ring in the person's colour.
+Soft, continuous corners throughout, larger for bigger surfaces: 22pt for cards, 15pt for primary buttons, 12pt for grouped lists, 9pt for segmented controls, and full pills for chips, badges and the add button. Progress is always a lime ring with round caps, drawn clockwise from 12 o'clock, on a 7% white track. Avatars are circles with a 1.5pt gradient ring in the person's colour.
 
 ## Components
 
@@ -254,10 +249,10 @@ Soft, continuous corners throughout, larger for bigger surfaces: 26pt for the he
 - **State:** the selected chip inverts to primary text on a white fill.
 
 ### Cards / Containers
-- **Corner Style:** 22pt (hero 26pt).
+- **Corner Style:** 22pt.
 - **Background:** graphite card with a 7% white hairline.
-- **Shadow Strategy:** none, except the hero card (see Elevation & Depth).
-- **Internal Padding:** 18pt (hero 22pt).
+- **Shadow Strategy:** none.
+- **Internal Padding:** 18pt.
 
 ### Inputs / Fields
 - **Style:** grouped list rows on raised graphite, label left and value right, as in iOS Settings. The amount field is a centred Sora number at 64pt with quick +$50 / +$100 / +$500 chips.
@@ -276,7 +271,7 @@ A 40pt person avatar, a 17pt title, a 13pt subtitle (who · when · goal), and t
 Opened from the Goals tab ("Move money between goals") and from a goal's page ("Move money"), never from the round ＋. A card shows the two sides joined by a down arrow: each side has the goal's ring and name (tap to change), what it loses or gains in Sora ("−$1,000" in primary text, "+$1,000" in lime), and its balance and percentage before → after. Quick chips add $100 / $500 / $1,000, and "All" takes everything the source holds. The vault total never changes.
 
 ### Hide balance
-The eye button on the hero card hides every dollar amount on the screen (total, monthly split, goal cards, activity), replacing each with "••••" in Sora; percentages stay. Its label toggles between "Hide balance" and "Show balance", and the icon gains a slash while hidden. The two-person split bar also turns into a plain track while hidden, since its proportions would give the split away.
+The eye button beside the dial hides every dollar amount on the screen (total, monthly split, goal cards, activity), replacing each with "••••" in Sora; percentages stay. Its label toggles between "Hide balance" and "Show balance", and the icon gains a slash while hidden. The two-person split bar also turns into a plain track while hidden, since its proportions would give the split away.
 
 ### Milestone badge (signature)
 A platinum pill with a star and the percentage ("★ 75%"), shown on a goal card until the new milestone has been seen. Earned milestones on goal screens are tinted platinum pills; unearned ones are outlined.
@@ -296,7 +291,7 @@ The vault dial on flat graphite (#16181C): a platinum index mark at 12 o'clock p
 ### Don't:
 - **Don't** use gold or any warm metallic accent.
 - **Don't** add ambient colour glows, glow filters, glass/frosted cards or gradient text.
-- **Don't** put brushed metal, grain or sheen back on the hero card; its character comes from the dial.
+- **Don't** put the dial back on a card, or add brushed metal, grain or sheen behind it; its character comes from the dial itself.
 - **Don't** give goals their own colours; goals are told apart by icon.
 - **Don't** use lime on buttons, links or anything that is not progress, or in light mode on white (it fails contrast there).
 - **Don't** add more than four tabs to the floating bar, or put anything but Add deposit in the round button.
