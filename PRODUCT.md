@@ -56,8 +56,9 @@ $200 to Vacation".
   Dashboard, Add/edit deposit, History, Goals and goal detail, Insights,
   milestone celebrations, Settings, widgets, notifications.
 - No bank connection or automatic import is planned.
-- Current phase: every screen is built and runs on mock data, with no
-  persistence or sync yet. Real data swaps in behind `VaultPersistence`.
+- Current phase: every screen is built and the vault is saved on the phone
+  (Core Data behind `VaultPersistence`). No sync between the two phones yet;
+  iCloud sharing is next. Widgets still show sample data.
 
 ## Brand Commitments
 

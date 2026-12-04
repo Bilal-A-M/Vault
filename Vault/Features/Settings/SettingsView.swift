@@ -63,7 +63,9 @@ struct SettingsView: View {
             } header: {
                 Text("Sharing")
             } footer: {
-                Text("Design phase: sync is simulated. Real iCloud sharing with \(store.partner?.name ?? "your partner") comes later.")
+                Text(store.storageFailed
+                     ? "Vault couldn't open its saved data, so changes aren't being saved. Restart the app to try again."
+                     : "Everything is saved on this phone. Sharing with \(store.partner?.name ?? "your partner") over iCloud comes next.")
             }
 
             #if DEBUG
@@ -88,6 +90,7 @@ struct SettingsView: View {
 
     private var syncText: String {
         switch store.syncStatus {
+        case .localOnly: store.storageFailed ? "Not saving" : "Not set up yet"
         case .synced: "Up to date"
         case .syncing: "Syncing…"
         case .offline: "Offline"

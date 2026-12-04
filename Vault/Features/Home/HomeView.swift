@@ -42,7 +42,8 @@ struct HomeView: View {
         }
         .background(VaultColor.background)
         .navigationTitle("Hi, \(store.owner?.name ?? "there")")
-        .navigationSubtitle(store.isLoading ? "Opening the vault…" : store.syncStatus.label)
+        .navigationSubtitle(store.isLoading ? "Opening the vault…"
+                            : store.storageFailed ? "Not saving changes" : store.syncStatus.label)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 NavigationLink(value: Route.settings) {
@@ -70,8 +71,10 @@ struct HomeView: View {
         .onDisappear { store.markSeen() }
     }
 
-    /// Design phase: pull-to-refresh pretends to sync.
+    /// Sample data only: pull-to-refresh pretends to sync. Real data has
+    /// nothing to sync with until iCloud sharing lands.
     private func fakeSync() async {
+        guard store.syncStatus != .localOnly else { return }
         store.syncStatus = .syncing
         try? await Task.sleep(for: .seconds(1))
         store.syncStatus = .synced(.now)

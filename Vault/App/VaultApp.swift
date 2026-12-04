@@ -2,9 +2,15 @@ import SwiftUI
 
 @main
 struct VaultApp: App {
-    // Design phase: the store runs on in-memory mock data. When real storage
-    // lands, it is created with a Core Data + iCloud persistence instead.
-    @State private var store = VaultStore(scenario: .populated)
+    /// The real vault, saved on this phone. A first launch opens on setup.
+    /// Sample data is only a Debug-menu switch away, never the default.
+    @State private var store: VaultStore = {
+        do {
+            return VaultStore(persistence: try CoreDataPersistence())
+        } catch {
+            return .storageUnavailable()
+        }
+    }()
     @State private var router = AppRouter()
 
     var body: some Scene {

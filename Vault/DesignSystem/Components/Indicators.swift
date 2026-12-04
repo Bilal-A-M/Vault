@@ -136,6 +136,7 @@ extension SyncStatus {
     /// Short status line, shown as Home's navigation subtitle.
     var label: String {
         switch self {
+        case .localOnly: "Saved on this phone"
         case .synced(let date): "Synced · \(Self.relative(date))"
         case .syncing: "Syncing…"
         case .offline(let date): "Synced \(Self.relative(date))"

@@ -113,8 +113,9 @@ enum Appearance: String, Codable, CaseIterable, Identifiable {
     var title: String { rawValue.capitalized }
 }
 
-/// iCloud sync status. Mocked during the design phase.
+/// iCloud sync status. `localOnly` until sharing with the partner's phone lands.
 enum SyncStatus: Hashable {
+    case localOnly
     case synced(Date)
     case syncing
     case offline(lastSynced: Date)

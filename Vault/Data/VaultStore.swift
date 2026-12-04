@@ -15,28 +15,65 @@ final class VaultStore {
     // MARK: This phone
     private(set) var preferences = DevicePreferences(phoneOwnerID: nil, hasCompletedSetup: false)
 
-    // MARK: Status (mocked until iCloud arrives)
-    var syncStatus: SyncStatus = .synced(.now)
+    // MARK: Status
+    /// No iCloud yet: real data is saved on this phone only. Sample data
+    /// (Debug builds) pretends to sync so its states can be previewed.
+    var syncStatus: SyncStatus = .localOnly
+    /// Set when the saved vault couldn't be opened; the app then runs on an
+    /// empty, unsaved vault rather than risk overwriting the file.
+    private(set) var storageFailed = false
     var isLoading = false
 
     /// Set when an entry crosses a milestone; the root view presents it.
     var celebration: Celebration?
-    private(set) var scenario: MockData.Scenario
+    /// The sample data on screen, or nil for the real, saved vault.
+    private(set) var scenario: MockData.Scenario?
 
     private var persistence: VaultPersistence
+    /// The real store, kept while sample data is previewed so Debug can switch back.
+    private var savedPersistence: VaultPersistence?
 
+    /// Sample data in memory (previews, Debug).
     init(scenario: MockData.Scenario = .populated) {
         self.scenario = scenario
         persistence = InMemoryPersistence(scenario: scenario)
+        syncStatus = .synced(.now)
         reload()
     }
 
-    /// Debug: swap the whole vault for another mock scenario.
-    func load(scenario: MockData.Scenario) {
-        self.scenario = scenario
-        persistence = InMemoryPersistence(scenario: scenario)
+    /// The real vault, saved on this phone.
+    init(persistence: VaultPersistence) {
+        scenario = nil
+        self.persistence = persistence
+        savedPersistence = persistence
         reload()
     }
+
+    /// The vault couldn't be opened: run empty and unsaved, and say so.
+    static func storageUnavailable() -> VaultStore {
+        let store = VaultStore(scenario: .firstLaunch)
+        store.scenario = nil
+        store.syncStatus = .localOnly
+        store.storageFailed = true
+        return store
+    }
+
+    /// Debug: swap the whole vault for sample data, or (nil) back to the real one.
+    func load(scenario: MockData.Scenario?) {
+        if let scenario {
+            self.scenario = scenario
+            persistence = InMemoryPersistence(scenario: scenario)
+            syncStatus = .synced(.now)
+        } else if let savedPersistence {
+            self.scenario = nil
+            persistence = savedPersistence
+            syncStatus = .localOnly
+        }
+        reload()
+    }
+
+    /// Debug: whether the real store is available to switch back to.
+    var hasSavedVault: Bool { savedPersistence != nil }
 
     private func reload() {
         let snapshot = persistence.loadSnapshot()
@@ -101,6 +138,14 @@ final class VaultStore {
 
     /// Debug: show first-launch setup again.
     func replaySetup() { load(scenario: .firstLaunch) }
+
+    /// Debug: delete the saved vault and start setup again.
+    func eraseSavedVault() {
+        guard let savedPersistence else { return }
+        savedPersistence.save(VaultSnapshot(people: [], goals: [], entries: []))
+        savedPersistence.save(DevicePreferences(phoneOwnerID: nil, hasCompletedSetup: false))
+        load(scenario: nil)
+    }
 
     // MARK: Goals
 

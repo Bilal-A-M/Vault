@@ -6,9 +6,14 @@ Screen mockups: `mockups/` (open on the design canvas).
 
 ## Current state
 
-Every screen runs on **mock data** (in memory). Nothing is saved between
-launches and there is no sync yet. Next steps: local storage (Core Data), then
-iCloud sharing between two Apple IDs.
+The vault is saved on the phone (Core Data, `Vault/Data/CoreDataPersistence.swift`;
+this phone's preferences in UserDefaults). A fresh install opens on setup.
+There is no sync yet: each phone has its own vault. Next step: iCloud sharing
+between two Apple IDs. The model is already CloudKit-ready (optional or
+defaulted attributes, no unique constraints, UUID references).
+
+Tests: `xcodebuild test -project Vault.xcodeproj -scheme Vault -destination
+'platform=iOS Simulator,name=iPhone 17 Pro'` (save/reload round trips).
 
 ## Run it on your iPhone
 
@@ -32,9 +37,10 @@ refresh. Optional: add the Sora font (see `Vault/Resources/Fonts/README.md`).
 
 ## Jump to any screen or state
 
-Settings (top-right on Home) → **Preview & debug**: switch mock data
-(populated, near a milestone, sparse, empty, first launch), simulate "can't
-sync" and loading, show each milestone celebration, open the notification
+Debug builds only: Settings (top-right on Home) → **Preview & debug**: switch
+between your saved vault and sample data (populated, near a milestone, sparse,
+empty, first launch; sample data is never saved), erase the saved vault,
+simulate "can't sync" and loading, show each milestone celebration, open the notification
 previews and permission prompt, open the design-system gallery, or replay
 first-launch setup.
 
@@ -52,4 +58,4 @@ Tip: with **Near a milestone** selected, add $20 or more to Vacation to see the
 | `Vault/MockData` | The only source of mock data, plus debug scenarios |
 | `Vault/DesignSystem` | Tokens (colour, type, layout) and shared components |
 | `Vault/Features` | One folder per screen |
-| `VaultWidgets` | Home Screen widgets (mock data for now) |
+| `VaultWidgets` | Home Screen widgets (still sample data: needs an App Group to read the saved vault) |
