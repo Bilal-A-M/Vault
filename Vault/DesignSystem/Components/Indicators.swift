@@ -132,50 +132,13 @@ struct NewTag: View {
     }
 }
 
-/// "Synced · just now" pill on the metal card.
-struct SyncPill: View {
-    let status: SyncStatus
-    let partnerName: String
-
-    var body: some View {
-        HStack(spacing: 5) {
-            Image(systemName: icon)
-            Text(text)
-        }
-        .font(.footnote)
-        .foregroundStyle(Color(light: 0x3A3F47, dark: 0xE8EAED))
-        .padding(.horizontal, 10)
-        .padding(.vertical, 5)
-        .background(Color(light: Color.black.opacity(0.05), dark: Color.black.opacity(0.28)), in: Capsule())
-        .overlay(Capsule().strokeBorder(Color(light: Color.black.opacity(0.08), dark: Color.white.opacity(0.14)), lineWidth: 1))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityText)
-    }
-
-    private var icon: String {
-        switch status {
-        case .synced: "checkmark.icloud"
-        case .syncing: "arrow.triangle.2.circlepath.icloud"
-        case .offline: "icloud.slash"
-        }
-    }
-
-    private var text: String { Self.label(status) }
-
-    /// Short status line, also used as Home's navigation subtitle.
-    static func label(_ status: SyncStatus) -> String {
-        switch status {
+extension SyncStatus {
+    /// Short status line, shown as Home's navigation subtitle.
+    var label: String {
+        switch self {
         case .synced(let date): "Synced · \(Self.relative(date))"
         case .syncing: "Syncing…"
         case .offline(let date): "Synced \(Self.relative(date))"
-        }
-    }
-
-    private var accessibilityText: String {
-        switch status {
-        case .synced(let date): "Synced with \(partnerName) \(Self.relative(date))"
-        case .syncing: "Syncing with \(partnerName)"
-        case .offline(let date): "Offline. Last synced \(Self.relative(date))"
         }
     }
 
@@ -185,6 +148,34 @@ struct SyncPill: View {
         if seconds < 3600 { return "\(Int(seconds / 60))m ago" }
         if seconds < 86_400 { return "\(Int(seconds / 3600))h ago" }
         return date.formatted(.dateTime.month(.abbreviated).day())
+    }
+}
+
+/// Pulsing placeholder for the vault dial while it loads: the dial's track
+/// and tick ring, without arcs or numbers.
+struct SkeletonDial: View {
+    @State private var dim = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        GeometryReader { geo in
+            let size = min(geo.size.width, geo.size.height)
+            ZStack {
+                Circle().stroke(VaultColor.raised, style: StrokeStyle(lineWidth: size * 0.012, dash: [1, size * 0.03]))
+                    .padding(size * 0.02)
+                Circle().stroke(VaultColor.raised, lineWidth: size * 0.065)
+                    .padding(size * 0.12)
+            }
+            .frame(width: size, height: size)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .opacity(dim ? 0.55 : 1)
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { dim = true }
+        }
+        .accessibilityHidden(true)
     }
 }
 

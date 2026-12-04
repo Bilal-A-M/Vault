@@ -288,7 +288,7 @@ The vault dial on flat graphite (#16181C): a platinum index mark at 12 o'clock p
 - **Do** keep the accent platinum (`#D9DDE3`) in dark mode and graphite (`#4A5260`) in light mode.
 - **Do** use the standard iOS tab bar, grouped lists, segmented controls, switches and swipe actions.
 - **Do** set every amount in Sora with tabular figures, and drop ".00" on whole-dollar totals.
-- **Do** show sync status ("Synced with Hiba · just now") wherever totals appear, and design the empty, can't-sync and loading states.
+- **Do** show sync status wherever totals appear (on Home, the subtitle under the greeting: "Synced · just now", or "Opening the vault…" while loading), and design the empty, can't-sync and loading states. The loading placeholder mirrors the page: a pulsing dial outline with its tick ring, then the month and two goal cards.
 - **Do** mark a crossed milestone quietly in place, and save the full celebration for the first time it happens.
 
 ### Don't:

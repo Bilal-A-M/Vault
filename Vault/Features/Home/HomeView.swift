@@ -42,7 +42,7 @@ struct HomeView: View {
         }
         .background(VaultColor.background)
         .navigationTitle("Hi, \(store.owner?.name ?? "there")")
-        .navigationSubtitle(SyncPill.label(store.syncStatus))
+        .navigationSubtitle(store.isLoading ? "Opening the vault…" : store.syncStatus.label)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 NavigationLink(value: Route.settings) {
@@ -234,9 +234,9 @@ private struct HomeSkeleton: View {
         VStack(alignment: .leading, spacing: VaultSpace.group) {
             // Same shapes as the loaded page: a round dial, then the month.
             VStack(spacing: 12) {
-                Circle().fill(VaultColor.raised)
-                    .frame(maxWidth: 280).aspectRatio(1, contentMode: .fit)
-                    .padding(.top, 40)
+                SkeletonDial()
+                    .frame(maxWidth: 320)
+                    .padding(.top, 8)
                 SkeletonBlock(height: 64, width: 320, radius: VaultRadius.list)
             }
             .frame(maxWidth: .infinity)
@@ -244,8 +244,6 @@ private struct HomeSkeleton: View {
                 SkeletonBlock(height: 150, width: 160, radius: VaultRadius.card)
                 SkeletonBlock(height: 150, width: 160, radius: VaultRadius.card)
             }
-            Text("Opening the vault…").font(.footnote).foregroundStyle(VaultColor.textSecondary)
-                .frame(maxWidth: .infinity)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Loading your vault")
