@@ -201,6 +201,7 @@ A cool, metallic neutral palette with one platinum accent and two soft person co
 
 ### Hierarchy
 - **Money hero** (Sora 500, 50pt, -1.8pt tracking): the total on the Dashboard. Cents are dropped when zero.
+- **Rounding rule:** goal progress, targets and quick-add chips use whole dollars. Totals of real entries (a month, a share, a range in Insights) keep cents when they have any, so the same figure reads the same on every screen.
 - **Large title** (SF Pro 700, 34pt): the top of each tab ("Hi, Bilal", "Goals", "History").
 - **Title** (SF Pro 700, 22pt): section headers ("Goals", "Recent activity").
 - **Headline** (SF Pro 600, 17pt): card titles, buttons, navigation titles.

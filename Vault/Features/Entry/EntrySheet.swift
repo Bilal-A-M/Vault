@@ -134,6 +134,7 @@ struct EntrySheet: View {
     private var saveTitle: String {
         let amount = Money.format(cents: cents, fraction: .auto)
         if isEditing { return "Save changes" }
+        if cents == 0 { return "Enter an amount" }
         switch (kind, goal) {
         case (.deposit, .some(let goal)): return "Add \(amount) to \(goal.name)"
         case (.deposit, .none): return "Add \(amount)"

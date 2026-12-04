@@ -118,7 +118,7 @@ private struct MonthSummary: View {
             row {
                 Text(Date.now.formatted(.dateTime.month(.wide))).font(.headline)
                 if !large { Spacer() }
-                MoneyText(cents: VaultMath.total(month), style: .row, fraction: .never, signed: true)
+                MoneyText(cents: VaultMath.total(month), style: .row, fraction: .auto, signed: true)
             }
             .foregroundStyle(VaultColor.textPrimary)
             ContributionBar(shares: shares)
@@ -127,7 +127,7 @@ private struct MonthSummary: View {
                     HStack(spacing: 7) {
                         Circle().fill(share.person.color.solid).frame(width: 8, height: 8)
                         Text(share.person.name).foregroundStyle(VaultColor.textPrimary)
-                        MoneyText(cents: share.cents, style: .row, fraction: .never)
+                        MoneyText(cents: share.cents, style: .row, fraction: .auto)
                             .foregroundStyle(VaultColor.textSecondary)
                     }
                     if !large && share.id != shares.last?.id { Spacer() }

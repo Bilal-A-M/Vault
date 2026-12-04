@@ -58,6 +58,7 @@ struct HistoryView: View {
                                             goalContext: goalFilter)
                             }
                             .buttonStyle(.plain)
+                            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
                             .listRowBackground(VaultColor.card)
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                                 Button(role: .destructive) { pendingDelete = entry } label: { Label("Delete", systemImage: "trash") }

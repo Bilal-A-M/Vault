@@ -47,8 +47,7 @@ struct GoalsView: View {
         .navigationTitle("Goals")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { router.newGoal() } label: { Image(systemName: "plus") }
-                    .accessibilityLabel("New goal")
+                Button("New goal") { router.newGoal() }
             }
         }
     }

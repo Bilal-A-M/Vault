@@ -5,6 +5,17 @@ enum InsightsRange: String, CaseIterable, Identifiable {
     case month = "1M", quarter = "3M", half = "6M", year = "1Y", all = "All"
     var id: String { rawValue }
 
+    /// The range in words, for the headline above the chart.
+    var savedLabel: String {
+        switch self {
+        case .month: "Saved in the last month"
+        case .quarter: "Saved in the last 3 months"
+        case .half: "Saved in the last 6 months"
+        case .year: "Saved in the last year"
+        case .all: "Saved in total"
+        }
+    }
+
     var months: Int? {
         switch self {
         case .month: 1
@@ -72,9 +83,9 @@ struct InsightsView: View {
         return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(range == .all ? "Saved in total" : "Saved in \(range.rawValue)")
+                    Text(range.savedLabel)
                         .font(.subheadline).foregroundStyle(VaultColor.textSecondary)
-                    MoneyText(cents: VaultMath.total(inRange), style: .title, fraction: .never, signed: true)
+                    MoneyText(cents: VaultMath.total(inRange), style: .title, fraction: .auto, signed: true)
                         .foregroundStyle(VaultColor.textPrimary)
                 }
                 Spacer()

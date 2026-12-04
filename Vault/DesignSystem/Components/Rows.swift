@@ -70,7 +70,7 @@ struct ActivityRow: View {
     private var title: String {
         if !entry.note.isEmpty { return entry.note }
         if entry.isMove { return "Moved to \(Self.goalName(toGoal))" }
-        if let goal { return goal.name }
+        if showGoal, let goal { return goal.name }
         return entry.kind.title
     }
 
@@ -85,7 +85,7 @@ struct ActivityRow: View {
         let stacked = large || effect != nil
         (stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 4))) {
             Text(subtitleText)
-                .lineLimit(large ? nil : 1)
+                .lineLimit(large ? nil : 2)
             if let effect {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Image(systemName: "star.fill").font(.caption2).foregroundStyle(VaultColor.progress)
