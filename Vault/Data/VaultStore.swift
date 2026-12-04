@@ -1,3 +1,4 @@
+import CloudKit
 import SwiftUI
 
 /// The single source of truth the screens read from. It holds the synced
@@ -16,9 +17,19 @@ final class VaultStore {
     private(set) var preferences = DevicePreferences(phoneOwnerID: nil, hasCompletedSetup: false)
 
     // MARK: Status
-    /// No iCloud yet: real data is saved on this phone only. Sample data
-    /// (Debug builds) pretends to sync so its states can be previewed.
+    /// The real vault's iCloud status (`localOnly` in builds without iCloud).
+    /// Sample data (Debug builds) pretends to sync so its states can be previewed.
     var syncStatus: SyncStatus = .localOnly
+    /// The real vault's status, kept while sample data is on screen.
+    private var savedStatus: SyncStatus = .localOnly
+    /// Whether the vault is shared with the partner's phone.
+    private(set) var shareState: ShareState = .notShared
+    /// An invite is being opened.
+    private(set) var isJoining = false
+    /// The invite is being prepared for the sharing sheet.
+    private(set) var isPreparingShare = false
+    /// Shown when inviting or joining fails.
+    var sharingError: String?
     /// Set when the saved vault couldn't be opened; the app then runs on an
     /// empty, unsaved vault rather than risk overwriting the file.
     private(set) var storageFailed = false
@@ -41,12 +52,25 @@ final class VaultStore {
         reload()
     }
 
-    /// The real vault, saved on this phone.
+    /// The real vault, saved on this phone (and in iCloud, in the iCloud build).
     init(persistence: VaultPersistence) {
         scenario = nil
         self.persistence = persistence
         savedPersistence = persistence
+        syncStatus = persistence.initialStatus
+        savedStatus = syncStatus
         reload()
+        persistence.observe(
+            changes: { [weak self] in
+                guard let self, self.scenario == nil else { return }
+                self.reload()
+            },
+            status: { [weak self] status in
+                guard let self else { return }
+                self.savedStatus = status
+                if self.scenario == nil { self.syncStatus = status }
+            })
+        refreshShareState()
     }
 
     /// The vault couldn't be opened: run empty and unsaved, and say so.
@@ -67,7 +91,7 @@ final class VaultStore {
         } else if let savedPersistence {
             self.scenario = nil
             persistence = savedPersistence
-            syncStatus = .localOnly
+            syncStatus = savedStatus
         }
         reload()
     }
@@ -81,6 +105,69 @@ final class VaultStore {
         goals = snapshot.goals
         entries = snapshot.entries
         preferences = persistence.loadPreferences()
+    }
+
+    // MARK: Sharing
+
+    /// Sharing is possible: the iCloud build, on the real vault.
+    var canShare: Bool { scenario == nil && persistence.sharing != nil }
+
+    func refreshShareState() {
+        shareState = canShare ? persistence.sharing?.shareState() ?? .notShared : .notShared
+    }
+
+    /// Opens Apple's sharing sheet to invite the partner, or to see who has
+    /// joined and stop sharing.
+    func openSharing() async {
+        guard canShare, !isPreparingShare, let sharing = persistence.sharing else { return }
+        isPreparingShare = true
+        defer { isPreparingShare = false }
+        do {
+            let (share, container) = try await sharing.prepareShare()
+            SharingSheet.present(share: share, container: container, sharing: sharing) { [weak self] in
+                self?.refreshShareState()
+                self?.reload()
+            }
+        } catch {
+            sharingError = Self.message(for: error)
+        }
+    }
+
+    /// Opens the partner's invite. Their vault replaces whatever is on this
+    /// phone (a vault set up here first is kept, just not shown), and setup is
+    /// skipped: the only question left is whose phone this is.
+    func acceptInvite(_ metadata: CKShare.Metadata) async {
+        guard let sharing = savedPersistence?.sharing else { return }
+        if scenario != nil { load(scenario: nil) }
+        isJoining = true
+        defer { isJoining = false }
+        do {
+            try await sharing.accept(metadata)
+            preferences.hasCompletedSetup = true
+            preferences.phoneOwnerID = nil
+            preferences.lastSeen = .now
+            persistence.save(preferences)
+            reload()
+            refreshShareState()
+        } catch {
+            sharingError = Self.message(for: error)
+        }
+    }
+
+    /// Joined a vault and the people have arrived, but this phone doesn't
+    /// know which of them it belongs to yet.
+    var needsPhoneOwner: Bool {
+        scenario == nil && hasCompletedSetup && people.count > 1
+            && !people.contains { $0.id == preferences.phoneOwnerID }
+    }
+
+    private static func message(for error: Error) -> String {
+        if CoreDataPersistence.isNoAccount(error) { return "Sign in to iCloud in the Settings app, then try again." }
+        return switch (error as? CKError)?.code {
+        case .networkUnavailable, .networkFailure: "Can't reach iCloud right now. Check your connection and try again."
+        case .quotaExceeded: "Your iCloud storage is full."
+        default: "Something went wrong with iCloud. Try again in a moment."
+        }
     }
 
     private func persist() {

@@ -6,6 +6,15 @@ options:
   deploymentTarget:
     iOS: "26.0"
   createIntermediateGroups: true
+# "Debug iCloud" and "Release iCloud" turn on iCloud sync and sharing
+# (CLOUDKIT_SYNC). They need a paid Apple Developer team with the
+# iCloud.com.bilalmemon.vault container; build them with the "Vault iCloud"
+# scheme. The plain configs stay local-only, so a free team can still sign.
+configs:
+  Debug: debug
+  Release: release
+  Debug iCloud: debug
+  Release iCloud: release
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -33,6 +42,10 @@ targets:
         UIAppFonts:
           - Sora-Medium.ttf
           - Sora-SemiBold.ttf
+        # iCloud invites open in Vault, and CloudKit pushes wake it to sync.
+        CKSharingSupported: true
+        UIBackgroundModes:
+          - remote-notification
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bilalmemon.vault
@@ -41,11 +54,13 @@ targets:
         MARKETING_VERSION: "0.2.0"
         CURRENT_PROJECT_VERSION: "1"
         ENABLE_PREVIEWS: YES
+      configs:
+        Debug iCloud: &icloud
+          CODE_SIGN_ENTITLEMENTS: Vault/Vault-iCloud.entitlements
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) CLOUDKIT_SYNC
+        Release iCloud: *icloud
     dependencies:
       - target: VaultWidgets
-    scheme:
-      testTargets:
-        - VaultTests
   VaultWidgets:
     type: app-extension
     platform: iOS
@@ -80,3 +95,38 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: com.bilalmemon.vault.tests
+schemes:
+  Vault:
+    build:
+      targets:
+        Vault: all
+        VaultTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - VaultTests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+  Vault iCloud:
+    build:
+      targets:
+        Vault: all
+        VaultTests: [test]
+    run:
+      config: Debug iCloud
+    test:
+      config: Debug iCloud
+      targets:
+        - VaultTests
+    profile:
+      config: Release iCloud
+    analyze:
+      config: Debug iCloud
+    archive:
+      config: Release iCloud

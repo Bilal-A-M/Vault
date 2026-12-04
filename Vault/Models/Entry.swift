@@ -113,10 +113,13 @@ enum Appearance: String, Codable, CaseIterable, Identifiable {
     var title: String { rawValue.capitalized }
 }
 
-/// iCloud sync status. `localOnly` until sharing with the partner's phone lands.
+/// iCloud sync status. `localOnly` in builds without iCloud (see the
+/// "Vault iCloud" scheme); `offline` with `.distantPast` means never synced.
 enum SyncStatus: Hashable {
     case localOnly
     case synced(Date)
     case syncing
     case offline(lastSynced: Date)
+    /// No iCloud account on this phone, so nothing can sync.
+    case notSignedIn
 }

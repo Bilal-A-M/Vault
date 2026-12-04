@@ -60,12 +60,22 @@ struct SettingsView: View {
                 LabeledContent("iCloud sync") {
                     Text(syncText).foregroundStyle(VaultColor.textSecondary)
                 }
+                if store.canShare {
+                    Button {
+                        Task { await store.openSharing() }
+                    } label: {
+                        HStack {
+                            Label(shareButtonTitle, systemImage: store.shareState == .notShared ? "person.badge.plus" : "person.2")
+                            Spacer()
+                            if store.isPreparingShare { ProgressView() }
+                        }
+                    }
+                    .disabled(store.isPreparingShare)
+                }
             } header: {
                 Text("Sharing")
             } footer: {
-                Text(store.storageFailed
-                     ? "Vault couldn't open its saved data, so changes aren't being saved. Restart the app to try again."
-                     : "Everything is saved on this phone. Sharing with \(store.partner?.name ?? "your partner") over iCloud comes next.")
+                Text(sharingFooter)
             }
 
             #if DEBUG
@@ -94,6 +104,39 @@ struct SettingsView: View {
         case .synced: "Up to date"
         case .syncing: "Syncing…"
         case .offline: "Offline"
+        case .notSignedIn: "Not signed in"
+        }
+    }
+
+    private var partnerName: String { store.partner?.name ?? "your partner" }
+
+    private var shareButtonTitle: String {
+        switch store.shareState {
+        case .notShared: "Invite \(partnerName)"
+        case .owner(joined: false): "Manage invite"
+        case .owner(joined: true), .participant: "Manage sharing"
+        }
+    }
+
+    private var sharingFooter: String {
+        if store.storageFailed {
+            return "Vault couldn't open its saved data, so changes aren't being saved. Restart the app to try again."
+        }
+        if store.syncStatus == .notSignedIn {
+            return "Sign in to iCloud in the Settings app to sync and share the vault."
+        }
+        guard store.canShare else {
+            return "Everything is saved on this phone. Sharing with \(partnerName) over iCloud comes next."
+        }
+        switch store.shareState {
+        case .notShared:
+            return "Send \(partnerName) an invite in Messages or Mail. Once they open it, you both see the same vault."
+        case .owner(joined: false):
+            return "Waiting for \(partnerName) to open your invite."
+        case .owner(joined: true):
+            return "Shared with \(partnerName). Everything either of you adds shows up on both phones."
+        case .participant:
+            return "You joined \(partnerName)'s vault. Everything either of you adds shows up on both phones."
         }
     }
 }

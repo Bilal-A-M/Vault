@@ -1,3 +1,5 @@
+import CloudKit
+import CoreData
 import Foundation
 import Testing
 @testable import Vault
@@ -16,7 +18,7 @@ struct CoreDataPersistenceTests {
 
     /// A fresh persistence on the same file, like a relaunch.
     func relaunch() throws -> CoreDataPersistence {
-        try CoreDataPersistence(storeURL: storeURL, defaults: defaults)
+        try CoreDataPersistence(storeURL: storeURL, defaults: defaults, cloudKit: false)
     }
 
     @Test func firstLaunchIsEmptyAndNotSetUp() throws {
@@ -91,5 +93,130 @@ struct CoreDataPersistenceTests {
         #expect(try relaunch().loadSnapshot().entries.isEmpty)
         store.undoDelete()
         #expect(try relaunch().loadSnapshot().entries == [entry])
+    }
+
+    // MARK: Two phones, one vault
+
+    /// A save made from an older copy of the vault must not delete what the
+    /// other phone added in the meantime, and both edits are kept.
+    @Test func aStaleSaveKeepsTheOtherPhonesEntry() throws {
+        try relaunch().save(MockData.snapshot(.populated))
+
+        let mine = try relaunch()
+        var myCopy = mine.loadSnapshot()
+
+        let theirs = try relaunch()
+        var theirCopy = theirs.loadSnapshot()
+        let added = Entry(amountCents: 12_300, date: .now, note: "From the other phone",
+                          personID: theirCopy.people[1].id, createdAt: .now)
+        theirCopy.entries.append(added)
+        theirs.save(theirCopy)
+
+        // This phone hasn't seen it yet, and saves an edit of its own.
+        myCopy.entries[0].note = "Edited here"
+        mine.save(myCopy)
+
+        let loaded = try relaunch().loadSnapshot()
+        #expect(loaded.entries.contains(added))
+        #expect(loaded.entries.first { $0.id == myCopy.entries[0].id }?.note == "Edited here")
+        #expect(loaded.entries.count == myCopy.entries.count + 1)
+    }
+
+    /// Deleting on one phone removes only that entry, even if the other phone
+    /// has added more since.
+    @Test func aDeleteRemovesOnlyThatEntry() throws {
+        try relaunch().save(MockData.snapshot(.populated))
+        let mine = try relaunch()
+        var myCopy = mine.loadSnapshot()
+
+        let theirs = try relaunch()
+        var theirCopy = theirs.loadSnapshot()
+        let added = Entry(amountCents: 500, date: .now, personID: theirCopy.people[0].id, createdAt: .now)
+        theirCopy.entries.append(added)
+        theirs.save(theirCopy)
+
+        let removed = myCopy.entries.removeFirst()
+        mine.save(myCopy)
+
+        let loaded = try relaunch().loadSnapshot()
+        #expect(!loaded.entries.contains { $0.id == removed.id })
+        #expect(loaded.entries.contains(added))
+    }
+
+    /// Sharing shares one record, so everything has to hang off it.
+    @Test func everythingBelongsToOneVault() throws {
+        let persistence = try relaunch()
+        persistence.save(MockData.snapshot(.populated))
+
+        let vaults = persistence.fetch(CoreDataPersistence.Entity.vault, sortedBy: nil)
+        #expect(vaults.count == 1)
+        for entity in [CoreDataPersistence.Entity.person, CoreDataPersistence.Entity.goal, CoreDataPersistence.Entity.entry] {
+            let records = persistence.fetch(entity, sortedBy: nil)
+            #expect(!records.isEmpty)
+            #expect(records.allSatisfy { $0.value(forKey: "vault") as? NSObject == vaults.first })
+        }
+    }
+
+    /// Without iCloud there's nothing to share, and the status says so.
+    @Test func localBuildHasNoSharing() throws {
+        let store = VaultStore(persistence: try relaunch())
+        #expect(store.canShare == false)
+        #expect(store.shareState == .notShared)
+        #expect(store.syncStatus == .localOnly)
+    }
+
+    /// After joining, the people arrive but this phone doesn't know whose it
+    /// is: the app asks, once.
+    @Test func joiningAsksWhosePhoneThisIs() throws {
+        let snapshot = MockData.snapshot(.populated)
+        let persistence = try relaunch()
+        persistence.save(snapshot)
+        persistence.save(DevicePreferences(phoneOwnerID: nil, hasCompletedSetup: true))
+
+        let store = VaultStore(persistence: try relaunch())
+        #expect(store.needsPhoneOwner)
+        store.setPhoneOwner(snapshot.people[1].id)
+        #expect(!store.needsPhoneOwner)
+        #expect(store.owner?.id == snapshot.people[1].id)
+    }
+
+    /// A vault saved by the first build (no vault record yet) opens in this
+    /// one with nothing lost, and everything moved under one vault.
+    @Test func aVaultFromTheFirstBuildMovesOver() throws {
+        // The first build's model: the same records, no Vault, no relationships.
+        let old = NSManagedObjectModel()
+        old.entities = CoreDataPersistence.model.entities
+            .filter { $0.name != CoreDataPersistence.Entity.vault }
+            .map { entity in
+                let copy = entity.copy() as! NSEntityDescription
+                copy.properties = copy.properties.filter { $0 is NSAttributeDescription }
+                return copy
+            }
+        let container = NSPersistentContainer(name: "Vault", managedObjectModel: old)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        container.persistentStoreDescriptions = [NSPersistentStoreDescription(url: storeURL)]
+        container.persistentStoreDescriptions[0].setOption(true as NSNumber, forKey: NSPersistentHistoryTrackingKey)
+        var loadError: Error?
+        container.loadPersistentStores { _, error in loadError = error }
+        if let loadError { throw loadError }
+        let person = NSManagedObject(entity: old.entitiesByName["Person"]!, insertInto: container.viewContext)
+        let id = UUID()
+        person.setValue(id, forKey: "id")
+        person.setValue("Sam", forKey: "name")
+        try container.viewContext.save()
+        for store in container.persistentStoreCoordinator.persistentStores {
+            try container.persistentStoreCoordinator.remove(store)
+        }
+
+        let persistence = try relaunch()
+        #expect(persistence.loadSnapshot().people.map(\.id) == [id])
+        #expect(persistence.fetch(CoreDataPersistence.Entity.vault, sortedBy: nil).count == 1)
+    }
+
+    /// "No iCloud account" arrives in two shapes; both read as not signed in.
+    @Test func noICloudAccountIsRecognised() {
+        #expect(CoreDataPersistence.isNoAccount(NSError(domain: NSCocoaErrorDomain, code: 134400)))
+        #expect(CoreDataPersistence.isNoAccount(CKError(.notAuthenticated)))
+        #expect(!CoreDataPersistence.isNoAccount(CKError(.networkUnavailable)))
     }
 }

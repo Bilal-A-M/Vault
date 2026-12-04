@@ -8,12 +8,30 @@ Screen mockups: `mockups/` (open on the design canvas).
 
 The vault is saved on the phone (Core Data, `Vault/Data/CoreDataPersistence.swift`;
 this phone's preferences in UserDefaults). A fresh install opens on setup.
-There is no sync yet: each phone has its own vault. Next step: iCloud sharing
-between two Apple IDs. The model is already CloudKit-ready (optional or
-defaulted attributes, no unique constraints, UUID references).
+
+iCloud sync and sharing are written but switched off in the normal build, because
+a free (Personal Team) account can't sign iCloud. They live behind the
+`CLOUDKIT_SYNC` flag, which only the **Vault iCloud** scheme (configs "Debug
+iCloud" / "Release iCloud") turns on:
+
+- The vault is one root `Vault` record with people, goals and entries under it.
+  Whoever sets it up owns it (private CloudKit database); Settings → Sharing →
+  "Invite …" opens Apple's sharing sheet. The partner taps the invite, the vault
+  appears in their shared database, and the app asks "Whose phone is this?".
+- Saves write only what changed since the phone last loaded, so a save from
+  an older copy never deletes what the other phone just added.
+- Home's subtitle shows real sync status (syncing, synced, offline, not signed in).
+
+To turn it on: join the Apple Developer Program, set `DEVELOPMENT_TEAM` to the
+paid team, create the iCloud container `iCloud.com.bilalmemon.vault` (Xcode does
+this the first time you build the iCloud scheme with automatic signing), then
+run the **Vault iCloud** scheme on both phones, each signed in to its own
+Apple ID. In the CloudKit Console, deploy the schema to Production before a
+TestFlight or App Store build. Not yet tested against real iCloud.
 
 Tests: `xcodebuild test -project Vault.xcodeproj -scheme Vault -destination
-'platform=iOS Simulator,name=iPhone 17 Pro'` (save/reload round trips).
+'platform=iOS Simulator,name=iPhone 17 Pro'` (save/reload round trips, two
+phones saving at once, moving an old vault to the new format).
 
 ## Run it on your iPhone
 

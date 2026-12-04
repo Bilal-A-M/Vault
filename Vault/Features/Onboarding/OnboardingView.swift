@@ -66,8 +66,14 @@ struct OnboardingView: View {
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 300)
             }
-            Text("No sign-up and no passwords. Just the two of you.")
-                .font(.footnote).foregroundStyle(VaultColor.textSecondary)
+            VStack(spacing: 6) {
+                Text("No sign-up and no passwords. Just the two of you.")
+                if store.canShare {
+                    Text("Joining your partner? Open the invite they sent you.")
+                }
+            }
+            .font(.footnote).foregroundStyle(VaultColor.textSecondary)
+            .multilineTextAlignment(.center)
         }
     }
 
@@ -147,7 +153,9 @@ struct OnboardingView: View {
                         .frame(width: 44, height: 44).background(VaultColor.progress.opacity(0.14), in: Circle())
                     VStack(alignment: .leading, spacing: 3) {
                         Text("You're all set, \(people[ownerIndex].name)").font(.headline)
-                        Text("Next, you'll invite \(people[1 - ownerIndex].name) through iCloud sharing.")
+                        Text(store.canShare
+                             ? "Next, invite \(people[1 - ownerIndex].name) from Settings, under Sharing."
+                             : "Everything you add is saved on this phone.")
                             .font(.footnote).foregroundStyle(VaultColor.textSecondary)
                     }
                 }

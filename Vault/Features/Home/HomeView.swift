@@ -71,10 +71,10 @@ struct HomeView: View {
         .onDisappear { store.markSeen() }
     }
 
-    /// Sample data only: pull-to-refresh pretends to sync. Real data has
-    /// nothing to sync with until iCloud sharing lands.
+    /// Sample data only: pull-to-refresh pretends to sync. The real vault
+    /// syncs on its own whenever iCloud has changes.
     private func fakeSync() async {
-        guard store.syncStatus != .localOnly else { return }
+        guard store.scenario != nil else { return }
         store.syncStatus = .syncing
         try? await Task.sleep(for: .seconds(1))
         store.syncStatus = .synced(.now)
@@ -94,9 +94,12 @@ private struct OfflineBanner: View {
                     .font(.footnote).foregroundStyle(VaultColor.textSecondary)
             }
             Spacer(minLength: 0)
-            Button("Retry") { store.syncStatus = .synced(.now) }
-                .font(.subheadline.weight(.semibold))
-                .frame(minHeight: 44)
+            // Sample data only: real sync retries by itself when iCloud is back.
+            if store.scenario != nil {
+                Button("Retry") { store.syncStatus = .synced(.now) }
+                    .font(.subheadline.weight(.semibold))
+                    .frame(minHeight: 44)
+            }
         }
         .foregroundStyle(VaultColor.textPrimary)
         .vaultCard(padding: 14)

@@ -2,6 +2,8 @@ import SwiftUI
 
 @main
 struct VaultApp: App {
+    /// Receives iCloud invites (see `SceneDelegate`).
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     /// The real vault, saved on this phone. A first launch opens on setup.
     /// Sample data is only a Debug-menu switch away, never the default.
     @State private var store: VaultStore = {
@@ -18,6 +20,11 @@ struct VaultApp: App {
             RootView()
                 .environment(store)
                 .environment(router)
+                .onAppear {
+                    ShareInbox.shared.setHandler { metadata in
+                        Task { await store.acceptInvite(metadata) }
+                    }
+                }
         }
     }
 }
@@ -41,6 +48,19 @@ struct RootView: View {
         .tint(VaultColor.accent)
         .fullScreenCover(item: $store.celebration) { celebration in
             CelebrationView(celebration: celebration)
+        }
+        .sheet(isPresented: .constant(store.needsPhoneOwner)) {
+            PhoneOwnerSheet()
+                .interactiveDismissDisabled()
+        }
+        .overlay {
+            if store.isJoining { JoiningOverlay() }
+        }
+        .alert("iCloud", isPresented: Binding(get: { store.sharingError != nil },
+                                              set: { if !$0 { store.sharingError = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(store.sharingError ?? "")
         }
     }
 

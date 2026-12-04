@@ -8,6 +8,20 @@ protocol VaultPersistence: AnyObject {
     func loadPreferences() -> DevicePreferences
     func save(_ snapshot: VaultSnapshot)
     func save(_ preferences: DevicePreferences)
+
+    /// Where sync stands before the first event arrives.
+    var initialStatus: SyncStatus { get }
+    /// Called on the main thread when another phone's changes arrive, and
+    /// when sync status changes.
+    func observe(changes: @escaping @MainActor () -> Void, status: @escaping @MainActor (SyncStatus) -> Void)
+    /// Inviting and joining over iCloud; nil when this storage can't share.
+    var sharing: VaultSharing? { get }
+}
+
+extension VaultPersistence {
+    var initialStatus: SyncStatus { .localOnly }
+    func observe(changes: @escaping @MainActor () -> Void, status: @escaping @MainActor (SyncStatus) -> Void) {}
+    var sharing: VaultSharing? { nil }
 }
 
 /// Design-phase storage: keeps everything in memory, seeded from a mock

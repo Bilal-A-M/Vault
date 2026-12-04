@@ -139,7 +139,8 @@ extension SyncStatus {
         case .localOnly: "Saved on this phone"
         case .synced(let date): "Synced · \(Self.relative(date))"
         case .syncing: "Syncing…"
-        case .offline(let date): "Synced \(Self.relative(date))"
+        case .offline(let date): date == .distantPast ? "Waiting for iCloud" : "Synced \(Self.relative(date))"
+        case .notSignedIn: "Not signed in to iCloud"
         }
     }
 
