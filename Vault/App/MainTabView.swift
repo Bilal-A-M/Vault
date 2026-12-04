@@ -42,6 +42,11 @@ struct MainTabView: View {
             // in the same update as the selection change is dropped.
             Task { @MainActor in router.addDeposit() }
         }
+        .overlay(alignment: .bottom) {
+            UndoBar()
+                .padding(.bottom, 92)
+                .animation(.snappy, value: store.recentlyDeleted?.id)
+        }
         .sheet(item: $router.entrySheet) { config in
             EntrySheet(config: config)
         }

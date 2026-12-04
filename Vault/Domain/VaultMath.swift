@@ -138,3 +138,24 @@ enum VaultMath {
         return nil
     }
 }
+
+// MARK: - Percent text
+
+extension VaultMath {
+    /// The app's one percent rule: whole numbers, rounded down, so 99.6% never
+    /// reads as 100% and every screen shows the same figure for a goal.
+    static func percentText(_ progress: Double) -> String {
+        "\(Int((max(progress, 0) * 100).rounded(.down)))%"
+    }
+
+    /// A before → after pair. Whole percents, unless the change is too small to
+    /// show at that precision; then both get one decimal so they still differ.
+    static func percentChange(from: Double, to: Double) -> (String, String) {
+        let a = percentText(from), b = percentText(to)
+        guard a == b, from != to else { return (a, b) }
+        func tenth(_ p: Double) -> String {
+            String(format: "%.1f%%", (max(p, 0) * 1000).rounded(.down) / 10)
+        }
+        return (tenth(from), tenth(to))
+    }
+}

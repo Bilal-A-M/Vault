@@ -204,8 +204,19 @@ final class VaultStore {
         return makeCelebration(goal: goal, milestone: crossed)
     }
 
+    /// The last entry deleted, kept for a few seconds so it can be undone.
+    var recentlyDeleted: Entry?
+
     func deleteEntry(_ id: Entry.ID) {
+        recentlyDeleted = entry(id)
         entries.removeAll { $0.id == id }
+        persist()
+    }
+
+    func undoDelete() {
+        guard let entry = recentlyDeleted else { return }
+        recentlyDeleted = nil
+        if !entries.contains(where: { $0.id == entry.id }) { entries.append(entry) }
         persist()
     }
 

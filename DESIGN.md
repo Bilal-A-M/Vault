@@ -201,7 +201,7 @@ A cool, metallic neutral palette with one platinum accent and two soft person co
 
 ### Hierarchy
 - **Money hero** (Sora 500, 50pt, -1.8pt tracking): the total on the Dashboard. Cents are dropped when zero.
-- **Rounding rule:** goal progress, targets and quick-add chips use whole dollars. Totals of real entries (a month, a share, a range in Insights) keep cents when they have any, so the same figure reads the same on every screen.
+- **Rounding rule:** goal progress, targets and quick-add chips use whole dollars. Totals of real entries (a month, a share, a range in Insights) keep cents when they have any, so the same figure reads the same on every screen. Percentages are whole numbers rounded down (`VaultMath.percentText`), so 99.6% never reads 100%; a before → after pair gets one decimal only when the change is under a whole point.
 - **Large title** (SF Pro 700, 34pt): the top of each tab ("Hi, Bilal", "Goals", "History").
 - **Title** (SF Pro 700, 22pt): section headers ("Goals", "Recent activity").
 - **Headline** (SF Pro 600, 17pt): card titles, buttons, navigation titles.
@@ -291,6 +291,8 @@ The vault dial on flat graphite (#16181C): a platinum index mark at 12 o'clock p
 - **Do** set every amount in Sora with tabular figures, and drop ".00" on whole-dollar totals.
 - **Do** show sync status wherever totals appear (on Home, the subtitle under the greeting: "Synced · just now", or "Opening the vault…" while loading), and design the empty, can't-sync and loading states. The loading placeholder mirrors the page: a pulsing dial outline with its tick ring, then the month and two goal cards.
 - **Do** mark a crossed milestone quietly in place, and save the full celebration for the first time it happens.
+
+- **Do** delete entries in one tap and offer Undo: a solid graphite bar above the tab bar for five seconds, "Deleted Payday top-up · Undo". Goals, which take their history with them, still ask first.
 
 ### Don't:
 - **Don't** use gold or any warm metallic accent.

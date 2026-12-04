@@ -19,6 +19,7 @@ struct DebugSection: View {
             Toggle("Show loading state", isOn: $store.isLoading)
             ForEach(Milestone.allCases) { milestone in
                 Button("Show \(milestone.label) celebration") { store.previewCelebration(milestone) }
+                    .foregroundStyle(VaultColor.textPrimary)
                     .disabled(store.goals.isEmpty)
             }
             NavigationLink("Notification permission prompt", value: Route.notificationPermission)

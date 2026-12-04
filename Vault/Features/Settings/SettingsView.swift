@@ -27,8 +27,7 @@ struct SettingsView: View {
                     ForEach(store.people) { Text($0.name).tag(Person.ID?.some($0.id)) }
                 }
                 .pickerStyle(.segmented)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
+                .labelsHidden()
             } header: {
                 Text("This phone belongs to")
             } footer: {
@@ -50,8 +49,7 @@ struct SettingsView: View {
                     ForEach(Appearance.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
+                .labelsHidden()
             }
 
             Section("Privacy") {
@@ -68,7 +66,9 @@ struct SettingsView: View {
                 Text("Design phase: sync is simulated. Real iCloud sharing with \(store.partner?.name ?? "your partner") comes later.")
             }
 
+            #if DEBUG
             DebugSection()
+            #endif
 
             Section {
                 LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.2")
@@ -79,6 +79,7 @@ struct SettingsView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .listSectionSpacing(.compact)
         .scrollContentBackground(.hidden)
         .background(VaultColor.background)
         .navigationTitle("Settings")

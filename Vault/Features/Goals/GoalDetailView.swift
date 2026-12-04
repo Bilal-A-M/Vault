@@ -83,7 +83,10 @@ struct GoalDetailView: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     SectionTitle(title: "Activity") {
-                        Button { router.addDeposit(goalID: goal.id) } label: { ChevronLabel(title: "Add") }
+                        Button { router.addDeposit(goalID: goal.id) } label: {
+                            Text("Add deposit").font(.subheadline.weight(.semibold))
+                                .foregroundStyle(VaultColor.accent).frame(minHeight: 44)
+                        }
                     }
                     if goalEntries.isEmpty {
                         Text("Nothing logged to this goal yet.").font(.subheadline).foregroundStyle(VaultColor.textSecondary)

@@ -5,7 +5,6 @@ struct HistoryView: View {
     @Environment(AppRouter.self) private var router
     @State private var personFilter: Person.ID?
     @State private var goalFilter: Goal.ID?
-    @State private var pendingDelete: Entry?
 
     private var filtered: [Entry] {
         store.sortedEntries.filter {
@@ -61,7 +60,7 @@ struct HistoryView: View {
                             .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
                             .listRowBackground(VaultColor.card)
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                Button(role: .destructive) { pendingDelete = entry } label: { Label("Delete", systemImage: "trash") }
+                                Button(role: .destructive) { store.deleteEntry(entry.id) } label: { Label("Delete", systemImage: "trash") }
                                 Button { router.edit(entry) } label: { Label("Edit", systemImage: "pencil") }
                                     .tint(Color(hex: 0x636366))
                             }
@@ -82,13 +81,6 @@ struct HistoryView: View {
         .scrollContentBackground(.hidden)
         .background(VaultColor.background)
         .navigationTitle("History")
-        .confirmationDialog("Delete this entry?", isPresented: Binding(get: { pendingDelete != nil },
-                                                                     set: { if !$0 { pendingDelete = nil } }),
-                            titleVisibility: .visible, presenting: pendingDelete) { entry in
-            Button("Delete", role: .destructive) { store.deleteEntry(entry.id) }
-        } message: { _ in
-            Text("It will be removed from both phones.")
-        }
     }
 
     private var filters: some View {

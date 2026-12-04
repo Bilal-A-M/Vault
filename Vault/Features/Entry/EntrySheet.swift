@@ -13,7 +13,6 @@ struct EntrySheet: View {
     @State private var personID: Person.ID?
     @State private var date = Date.now
     @State private var note = ""
-    @State private var confirmDelete = false
 
     private var isEditing: Bool { config.editing != nil }
     private var goal: Goal? { store.goal(goalID) }
@@ -53,7 +52,10 @@ struct EntrySheet: View {
                         .disabled(!canSave)
 
                     if isEditing {
-                        Button("Delete entry", role: .destructive) { confirmDelete = true }
+                        Button("Delete entry", role: .destructive) {
+                            if let entry = config.editing { store.deleteEntry(entry.id) }
+                            dismiss()
+                        }
                             .frame(minHeight: 44)
                     }
                 }
@@ -66,14 +68,6 @@ struct EntrySheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-            }
-            .confirmationDialog("Delete this entry?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Delete", role: .destructive) {
-                    if let entry = config.editing { store.deleteEntry(entry.id) }
-                    dismiss()
-                }
-            } message: {
-                Text("It will be removed from both phones.")
             }
         }
         .presentationDragIndicator(.visible)
@@ -150,12 +144,8 @@ struct EntrySheet: View {
         let current = store.saved(goal) - (config.editing?.cents(for: goal.id) ?? 0)
         let from = VaultMath.progress(saved: current, target: goal.targetCents)
         let to = VaultMath.progress(saved: current + (kind == .withdrawal ? -cents : cents), target: goal.targetCents)
-        return "\(goal.name) goes from \(Self.percent(from)) to \(Self.percent(to))"
-    }
-
-    static func percent(_ value: Double) -> String {
-        let pct = value * 100
-        return pct.rounded() == pct ? "\(Int(pct))%" : String(format: "%.1f%%", pct)
+        let (a, b) = VaultMath.percentChange(from: from, to: to)
+        return "\(goal.name) goes from \(a) to \(b)"
     }
 
     private func load() {

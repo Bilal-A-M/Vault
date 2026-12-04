@@ -13,7 +13,6 @@ struct MoveSheet: View {
     @State private var personID: Person.ID?
     @State private var date = Date.now
     @State private var note = ""
-    @State private var confirmDelete = false
 
     private var isEditing: Bool { config.editing != nil }
 
@@ -50,7 +49,10 @@ struct MoveSheet: View {
                         .buttonStyle(.vaultPrimary)
                         .disabled(!canSave)
                     if isEditing {
-                        Button("Delete move", role: .destructive) { confirmDelete = true }
+                        Button("Delete move", role: .destructive) {
+                            if let entry = config.editing { store.deleteEntry(entry.id) }
+                            dismiss()
+                        }
                             .frame(minHeight: 44)
                     }
                 }
@@ -65,14 +67,6 @@ struct MoveSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
-            .confirmationDialog("Delete this move?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button("Delete", role: .destructive) {
-                    if let entry = config.editing { store.deleteEntry(entry.id) }
-                    dismiss()
-                }
-            } message: {
-                Text("The money goes back where it came from, on both phones.")
-            }
         }
         .presentationDragIndicator(.visible)
         .onAppear(perform: load)
@@ -83,7 +77,7 @@ struct MoveSheet: View {
     private var amount: some View {
         VStack(spacing: 12) {
             Text("Amount to move").font(.subheadline).foregroundStyle(VaultColor.textSecondary)
-            CurrencyField(cents: $cents, autofocus: false)
+            CurrencyField(cents: $cents, autofocus: !isEditing)
             HStack(spacing: 8) {
                 ForEach([10_000, 50_000, 100_000], id: \.self) { step in
                     chip("+\(Money.format(cents: step, fraction: .never))") { cents += step }
@@ -151,28 +145,48 @@ struct MoveSheet: View {
                     goalMenu(selection: selection)
                 }
                 Spacer(minLength: 8)
-                MoneyText(cents: delta, style: .title, fraction: .auto, signed: delta != 0)
-                    .foregroundStyle(grows ? VaultColor.progress : VaultColor.textPrimary)
-                    .accessibilityLabel(grows ? "Adds \(Money.format(cents: delta))" : "Takes \(Money.format(cents: -delta))")
-            }
-            HStack(spacing: 6) {
-                MoneyText(cents: was, style: .caption, fraction: .auto)
-                Image(systemName: "arrow.right").font(.caption2.weight(.semibold))
-                MoneyText(cents: now, style: .caption, fraction: .auto)
-                    .foregroundStyle(VaultColor.textPrimary)
-                Spacer()
-                if let goal {
-                    let p0 = VaultMath.progress(saved: was, target: goal.targetCents)
-                    let p1 = VaultMath.progress(saved: now, target: goal.targetCents)
-                    Text("\(EntrySheet.percent(p0)) → \(EntrySheet.percent(p1))")
-                        .foregroundStyle(grows && p1 > p0 ? VaultColor.progress : VaultColor.textSecondary)
-                } else {
-                    Text("Not in a goal")
+                if delta != 0 {
+                    MoneyText(cents: delta, style: .title, fraction: .auto, signed: true)
+                        .foregroundStyle(grows ? VaultColor.progress : VaultColor.textPrimary)
+                        .accessibilityLabel(grows ? "Adds \(Money.format(cents: delta))" : "Takes \(Money.format(cents: -delta))")
                 }
             }
-            .font(.footnote)
-            .foregroundStyle(VaultColor.textSecondary)
-            .padding(.leading, 56)
+            if delta == 0 {
+                // Nothing typed yet: just what's there now, no "$4,680 → $4,680".
+                HStack(spacing: 6) {
+                    MoneyText(cents: max(0, was), style: .caption, fraction: .auto)
+                    Text("saved")
+                    Spacer()
+                    if let goal {
+                        Text(VaultMath.percentText(VaultMath.progress(saved: was, target: goal.targetCents)))
+                    } else {
+                        Text("Not in a goal")
+                    }
+                }
+                .font(.footnote)
+                .foregroundStyle(VaultColor.textSecondary)
+                .padding(.leading, 56)
+            } else {
+                HStack(spacing: 6) {
+                    MoneyText(cents: was, style: .caption, fraction: .auto)
+                    Image(systemName: "arrow.right").font(.caption2.weight(.semibold))
+                    MoneyText(cents: now, style: .caption, fraction: .auto)
+                        .foregroundStyle(VaultColor.textPrimary)
+                    Spacer()
+                    if let goal {
+                        let p0 = VaultMath.progress(saved: was, target: goal.targetCents)
+                        let p1 = VaultMath.progress(saved: now, target: goal.targetCents)
+                        let (a, b) = VaultMath.percentChange(from: p0, to: p1)
+                        Text("\(a) → \(b)")
+                            .foregroundStyle(grows && p1 > p0 ? VaultColor.progress : VaultColor.textSecondary)
+                    } else {
+                        Text("Not in a goal")
+                    }
+                }
+                .font(.footnote)
+                .foregroundStyle(VaultColor.textSecondary)
+                .padding(.leading, 56)
+            }
         }
         .padding(.vertical, 12)
     }
@@ -243,7 +257,7 @@ struct MoveSheet: View {
 
     private var saveTitle: String {
         if isEditing { return "Save changes" }
-        guard cents > 0 else { return "Move money" }
+        guard cents > 0 else { return "Enter an amount" }
         return "Move \(Money.format(cents: cents, fraction: .auto)) to \(ActivityRow.goalName(store.goal(toID)))"
     }
 
