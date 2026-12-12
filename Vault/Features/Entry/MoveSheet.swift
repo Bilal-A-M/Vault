@@ -13,6 +13,8 @@ struct MoveSheet: View {
     @State private var personID: Person.ID?
     @State private var date = Date.now
     @State private var note = ""
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var large: Bool { typeSize.isAccessibilitySize }
 
     private var isEditing: Bool { config.editing != nil }
 
@@ -78,7 +80,7 @@ struct MoveSheet: View {
         VStack(spacing: 12) {
             Text("Amount to move").font(.subheadline).foregroundStyle(VaultColor.textSecondary)
             CurrencyField(cents: $cents, autofocus: !isEditing)
-            HStack(spacing: 8) {
+            ChipRow(alignment: .center) {
                 ForEach([10_000, 50_000, 100_000], id: \.self) { step in
                     chip("+\(Money.format(cents: step, fraction: .never))") { cents += step }
                 }
@@ -94,6 +96,7 @@ struct MoveSheet: View {
             .padding(.horizontal, 14).frame(minHeight: 36)
             .background(VaultColor.raised, in: Capsule())
             .foregroundStyle(VaultColor.accent)
+            .fixedSize()
     }
 
     // MARK: From → To
@@ -145,18 +148,15 @@ struct MoveSheet: View {
                     goalMenu(selection: selection)
                 }
                 Spacer(minLength: 8)
-                if delta != 0 {
-                    MoneyText(cents: delta, style: .title, fraction: .auto, signed: true)
-                        .foregroundStyle(grows ? VaultColor.progress : VaultColor.textPrimary)
-                        .accessibilityLabel(grows ? "Adds \(Money.format(cents: delta))" : "Takes \(Money.format(cents: -delta))")
-                }
+                if delta != 0, !large { deltaText(delta) }
             }
+            if delta != 0, large { deltaText(delta) }
             if delta == 0 {
                 // Nothing typed yet: just what's there now, no "$4,680 → $4,680".
                 HStack(spacing: 6) {
                     MoneyText(cents: max(0, was), style: .caption, fraction: .auto)
                     Text("saved")
-                    Spacer()
+                    if !large { Spacer() }
                     if let goal {
                         Text(VaultMath.percentText(VaultMath.progress(saved: was, target: goal.targetCents)))
                     } else {
@@ -165,14 +165,17 @@ struct MoveSheet: View {
                 }
                 .font(.footnote)
                 .foregroundStyle(VaultColor.textSecondary)
-                .padding(.leading, 56)
+                .padding(.leading, large ? 0 : 56)
             } else {
-                HStack(spacing: 6) {
+                // At accessibility sizes the percentages go on their own line.
+                (large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 6))) {
+                  HStack(spacing: 6) {
                     MoneyText(cents: was, style: .caption, fraction: .auto)
                     Image(systemName: "arrow.right").font(.caption2.weight(.semibold))
                     MoneyText(cents: now, style: .caption, fraction: .auto)
                         .foregroundStyle(VaultColor.textPrimary)
-                    Spacer()
+                  }
+                    if !large { Spacer() }
                     if let goal {
                         let p0 = VaultMath.progress(saved: was, target: goal.targetCents)
                         let p1 = VaultMath.progress(saved: now, target: goal.targetCents)
@@ -185,10 +188,16 @@ struct MoveSheet: View {
                 }
                 .font(.footnote)
                 .foregroundStyle(VaultColor.textSecondary)
-                .padding(.leading, 56)
+                .padding(.leading, large ? 0 : 56)
             }
         }
         .padding(.vertical, 12)
+    }
+
+    private func deltaText(_ delta: Int) -> some View {
+        MoneyText(cents: delta, style: .title, fraction: .auto, signed: true)
+            .foregroundStyle(delta > 0 ? VaultColor.progress : VaultColor.textPrimary)
+            .accessibilityLabel(delta > 0 ? "Adds \(Money.format(cents: delta))" : "Takes \(Money.format(cents: -delta))")
     }
 
     private func goalMenu(selection: Binding<Goal.ID?>) -> some View {
@@ -223,31 +232,29 @@ struct MoveSheet: View {
 
     private var details: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text("Moved by")
-                Spacer()
-                HStack(spacing: 6) {
+            DetailRow(label: "Moved by", minHeight: 52) {
+                ChipRow(spacing: 6) {
                     ForEach(store.people) { person in
                         Button { personID = person.id } label: {
                             PersonChip(person: person, title: person.id == store.owner?.id ? "Me" : nil,
                                        selected: personID == person.id)
+                                .fixedSize()
                         }
                         .buttonStyle(.plain)
                     }
                 }
             }
-            .frame(minHeight: 52)
             Divider()
-            DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
-                .frame(minHeight: 48)
+            DetailRow(label: "Date") {
+                DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
+                    .labelsHidden()
+            }
             Divider()
-            HStack {
-                Text("Note")
+            DetailRow(label: "Note") {
                 TextField("Optional", text: $note)
-                    .multilineTextAlignment(.trailing)
+                    .multilineTextAlignment(large ? .leading : .trailing)
                     .foregroundStyle(VaultColor.textSecondary)
             }
-            .frame(minHeight: 48)
         }
         .font(.body)
         .foregroundStyle(VaultColor.textPrimary)

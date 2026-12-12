@@ -24,14 +24,16 @@ struct PersonAvatar: View {
     }
 }
 
-/// The overlapping pair shown top-left on Home.
+/// The overlapping pair shown top-left on Home. Filled, not ringed: the
+/// glass toolbar lightens a ringed avatar's card-coloured centre, which left
+/// pale initials on white in dark mode.
 struct AvatarPair: View {
     let people: [Person]
     var size: CGFloat = 32
 
     var body: some View {
         HStack(spacing: -size * 0.25) {
-            ForEach(people) { PersonAvatar(person: $0, size: size) }
+            ForEach(people) { PersonAvatar(person: $0, size: size, filled: true) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(people.map(\.name).joined(separator: " and "))

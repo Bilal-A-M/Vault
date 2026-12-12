@@ -13,6 +13,7 @@ struct EntrySheet: View {
     @State private var personID: Person.ID?
     @State private var date = Date.now
     @State private var note = ""
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isEditing: Bool { config.editing != nil }
     private var goal: Goal? { store.goal(goalID) }
@@ -31,13 +32,14 @@ struct EntrySheet: View {
                     VStack(spacing: 12) {
                         Text("Amount").font(.subheadline).foregroundStyle(VaultColor.textSecondary)
                         CurrencyField(cents: $cents, autofocus: !isEditing, negative: kind == .withdrawal)
-                        HStack(spacing: 8) {
+                        ChipRow(alignment: .center) {
                             ForEach([5_000, 10_000, 50_000], id: \.self) { step in
                                 Button("\(kind == .withdrawal ? "−" : "+")\(Money.format(cents: step, fraction: .never))") { cents += step }
                                     .font(.subheadline.weight(.medium))
                                     .padding(.horizontal, 14).frame(minHeight: 36)
                                     .background(VaultColor.raised, in: Capsule())
                                     .foregroundStyle(VaultColor.accent)
+                                    .fixedSize()
                             }
                         }
                     }
@@ -76,9 +78,7 @@ struct EntrySheet: View {
 
     private var details: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text("Goal")
-                Spacer()
+            DetailRow(label: "Goal") {
                 Picker("Goal", selection: $goalID) {
                     Text("No goal").tag(Goal.ID?.none)
                     ForEach(store.sortedGoals) { Text($0.name).tag(Goal.ID?.some($0.id)) }
@@ -86,33 +86,30 @@ struct EntrySheet: View {
                 .labelsHidden()
                 .tint(VaultColor.textSecondary)
             }
-            .frame(minHeight: 48)
             Divider()
-            HStack {
-                Text(kind == .withdrawal ? "Taken by" : "Added by")
-                Spacer()
-                HStack(spacing: 6) {
+            DetailRow(label: kind == .withdrawal ? "Taken by" : "Added by", minHeight: 52) {
+                ChipRow(spacing: 6) {
                     ForEach(store.people) { person in
                         Button { personID = person.id } label: {
                             PersonChip(person: person, title: person.id == store.owner?.id ? "Me" : nil,
                                        selected: personID == person.id)
+                                .fixedSize()
                         }
                         .buttonStyle(.plain)
                     }
                 }
             }
-            .frame(minHeight: 52)
             Divider()
-            DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
-                .frame(minHeight: 48)
+            DetailRow(label: "Date") {
+                DatePicker("Date", selection: $date, in: ...Date.now, displayedComponents: .date)
+                    .labelsHidden()
+            }
             Divider()
-            HStack {
-                Text("Note")
+            DetailRow(label: "Note") {
                 TextField("Optional", text: $note)
-                    .multilineTextAlignment(.trailing)
+                    .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
                     .foregroundStyle(VaultColor.textSecondary)
             }
-            .frame(minHeight: 48)
         }
         .font(.body)
         .foregroundStyle(VaultColor.textPrimary)
