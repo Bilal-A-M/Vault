@@ -92,11 +92,7 @@ struct MoveSheet: View {
 
     private func chip(_ title: String, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
-            .font(.subheadline.weight(.medium))
-            .padding(.horizontal, 14).frame(minHeight: 36)
-            .background(VaultColor.raised, in: Capsule())
-            .foregroundStyle(VaultColor.accent)
-            .fixedSize()
+            .buttonStyle(.vaultChip)
     }
 
     // MARK: From → To

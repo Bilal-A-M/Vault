@@ -42,6 +42,28 @@ struct VaultSecondaryButtonStyle: ButtonStyle {
     }
 }
 
+/// A raised pill for quick amounts ("+$100", "All"). Drawn 36pt tall like the
+/// other chips, with a tap area that reaches 44pt.
+struct VaultChipButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(VaultColor.accent)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 36)
+            .background(VaultColor.raised, in: Capsule())
+            .contentShape(Capsule().inset(by: -4))
+            .fixedSize()
+            .opacity(isEnabled ? (configuration.isPressed ? 0.6 : 1) : 0.4)
+    }
+}
+
+extension ButtonStyle where Self == VaultChipButtonStyle {
+    static var vaultChip: VaultChipButtonStyle { .init() }
+}
+
 extension ButtonStyle where Self == VaultPrimaryButtonStyle {
     static var vaultPrimary: VaultPrimaryButtonStyle { .init() }
 }

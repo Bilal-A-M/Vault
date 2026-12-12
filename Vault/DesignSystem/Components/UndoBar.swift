@@ -5,6 +5,7 @@ import SwiftUI
 /// deleting is one tap, and a slip costs one more.
 struct UndoBar: View {
     @Environment(VaultStore.self) private var store
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         if let entry = store.recentlyDeleted {
@@ -26,7 +27,7 @@ struct UndoBar: View {
             .padding(.trailing, 14)
             .background(VaultColor.accent, in: Capsule())
             .padding(.horizontal, VaultSpace.page)
-            .transition(.move(edge: .bottom).combined(with: .opacity))
+            .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             .task(id: entry.id) {
                 AccessibilityNotification.Announcement("Deleted \(name(entry)). Undo available.").post()
                 try? await Task.sleep(for: .seconds(5))

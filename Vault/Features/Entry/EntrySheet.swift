@@ -35,11 +35,7 @@ struct EntrySheet: View {
                         ChipRow(alignment: .center) {
                             ForEach([5_000, 10_000, 50_000], id: \.self) { step in
                                 Button("\(kind == .withdrawal ? "−" : "+")\(Money.format(cents: step, fraction: .never))") { cents += step }
-                                    .font(.subheadline.weight(.medium))
-                                    .padding(.horizontal, 14).frame(minHeight: 36)
-                                    .background(VaultColor.raised, in: Capsule())
-                                    .foregroundStyle(VaultColor.accent)
-                                    .fixedSize()
+                                    .buttonStyle(.vaultChip)
                             }
                         }
                     }
