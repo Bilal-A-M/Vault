@@ -168,7 +168,7 @@ A cool, metallic neutral palette with one platinum accent and two soft person co
 - **Platinum** (`platinum`): the action accent. Primary buttons, the filled add button and links. Primary buttons use a brushed gradient from **Bright Platinum** (`platinum-bright`) to **Deep Platinum** (`platinum-deep`). Text on platinum is **Ink** (`on-platinum`).
 
 ### Progress
-- **Electric Lime** (`progress-lime`): the one colour that means "you are getting closer". Every progress arc and bar, the savings and balance chart lines, milestone badges ("★ 75%"), "Goal reached" pills, the "Vacation passed 75%" line, the new percentage in the Add deposit preview, and the celebration screen. Text on lime is **Ink** (`on-platinum`). Never on buttons, links, cards or text blocks, and never for a decrease (a withdrawal's new percentage stays neutral).
+- **Electric Lime** (`progress-lime`): the one colour that means "you are getting closer". Every progress arc and bar, the savings and balance chart lines, milestone badges ("★ 75%"), "Goal reached" pills, the "Vacation passed 75%" line, the new percentage in the Add deposit preview, and the celebration screen. Text on lime is **Ink** (`on-platinum`). Never on buttons, links, cards or text blocks, and never for a decrease (a withdrawal's new percentage stays neutral). In light mode it becomes deep olive (#4A740A), which clears 4.5:1 as text on every light surface.
 
 ### Secondary
 - **Bilal Sky** (`bilal-sky`, gradient to `bilal-sky-deep`): Bilal's avatar ring, his share of every split bar and stacked chart, his legend dot.
@@ -300,6 +300,7 @@ The vault dial on flat graphite (#16181C): a platinum index mark at 12 o'clock p
 - **Don't** put the dial back on a card, or add brushed metal, grain or sheen behind it; its character comes from the dial itself.
 - **Don't** give goals their own colours; goals are told apart by icon.
 - **Don't** use lime on buttons, links or anything that is not progress, or in light mode on white (it fails contrast there).
+- **Do** give text greys, hairlines, tracks and the progress colour stronger versions for Increase Contrast (`VaultColor`).
 - **Don't** add more than four tabs to the floating bar, or put anything but Add deposit in the round button.
 - **Don't** word actions as if Vault moves money ("Withdraw", "Send", "Pay"); it records what you did ("Add deposit", "Log withdrawal").
 

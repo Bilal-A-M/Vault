@@ -12,14 +12,20 @@ enum VaultColor {
     static let background = Color(light: 0xF4F5F7, dark: 0x09090B)
     static let card = Color(light: 0xFFFFFF, dark: 0x121215)
     static let raised = Color(light: 0xECEEF1, dark: 0x1C1C21)
-    static let hairline = Color(light: Color.black.opacity(0.07), dark: Color.white.opacity(0.07))
-    static let separator = Color(light: Color.black.opacity(0.10), dark: Color.white.opacity(0.10))
-    static let track = Color(light: Color.black.opacity(0.08), dark: Color.white.opacity(0.08))
+    // Edges and tracks get firmer under Increase Contrast.
+    static let hairline = Color(light: Color.black.opacity(0.07), dark: Color.white.opacity(0.07),
+                                highLight: Color.black.opacity(0.18), highDark: Color.white.opacity(0.18))
+    static let separator = Color(light: Color.black.opacity(0.10), dark: Color.white.opacity(0.10),
+                                 highLight: Color.black.opacity(0.22), highDark: Color.white.opacity(0.22))
+    static let track = Color(light: Color.black.opacity(0.08), dark: Color.white.opacity(0.08),
+                             highLight: Color.black.opacity(0.16), highDark: Color.white.opacity(0.16))
 
     // Text
     static let textPrimary = Color(light: 0x141416, dark: 0xF3F4F6)
-    static let textSecondary = Color(light: 0x5A5F68, dark: 0xA3A7AE)
-    static let textTertiary = Color(light: 0x6B7079, dark: 0x8B8F97)
+    // Tertiary clears 4.5:1 on every surface, raised included. Under Increase
+    // Contrast both greys move a step towards primary.
+    static let textSecondary = Color(light: 0x5A5F68, dark: 0xA3A7AE, highLight: 0x464A52, highDark: 0xC4C8CE)
+    static let textTertiary = Color(light: 0x656A73, dark: 0x8B8F97, highLight: 0x50555D, highDark: 0xA8ACB3)
 
     // Action accent: platinum in dark mode, graphite in light mode.
     static let accent = Color(light: 0x4A5260, dark: 0xD9DDE3)
@@ -28,8 +34,9 @@ enum VaultColor {
     static let accentBottom = Color(light: 0x16181C, dark: 0xC6CBD3)
 
     // Progress: electric lime in dark mode; deep olive in light mode, because
-    // lime fails contrast on white.
-    static let progress = Color(light: 0x5E8C0F, dark: 0xC8F06A)
+    // lime fails contrast on white. The olive clears 4.5:1 as text on every
+    // light surface (4.8:1 on raised), and white on it reads at 5.5:1.
+    static let progress = Color(light: 0x4A740A, dark: 0xC8F06A, highLight: 0x365A06, highDark: 0xD6F78C)
     static let onProgress = Color(light: 0xFFFFFF, dark: 0x0E0F12)
 
     // System
@@ -81,6 +88,21 @@ extension Color {
 
     init(light: UInt32, dark: UInt32) {
         self.init(light: Color(hex: light), dark: Color(hex: dark))
+    }
+
+    /// A colour that also has stronger versions for Increase Contrast.
+    init(light: Color, dark: Color, highLight: Color, highDark: Color) {
+        self.init(uiColor: UIColor { traits in
+            let high = traits.accessibilityContrast == .high
+            return traits.userInterfaceStyle == .dark
+                ? UIColor(high ? highDark : dark)
+                : UIColor(high ? highLight : light)
+        })
+    }
+
+    init(light: UInt32, dark: UInt32, highLight: UInt32, highDark: UInt32) {
+        self.init(light: Color(hex: light), dark: Color(hex: dark),
+                  highLight: Color(hex: highLight), highDark: Color(hex: highDark))
     }
 
     init(hex: UInt32, opacity: Double = 1) {
