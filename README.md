@@ -22,11 +22,9 @@ iCloud" / "Release iCloud") turns on:
   an older copy never deletes what the other phone just added.
 - Home's subtitle shows real sync status (syncing, synced, offline, not signed in).
 
-To turn it on: join the Apple Developer Program, set `DEVELOPMENT_TEAM` to the
-paid team, create the iCloud container `iCloud.com.bilalmemon.vault` (Xcode does
-this the first time you build the iCloud scheme with automatic signing), then
-run the **Vault iCloud** scheme on both phones, each signed in to its own
-Apple ID. In the CloudKit Console, deploy the schema to Production before a
+Bilal's team is now a paid Apple Developer team (same `DEVELOPMENT_TEAM`), and
+the iCloud container `iCloud.com.bilalmemon.vault` is registered. Run the
+**Vault iCloud** scheme on both phones, each signed in to its own Apple ID. In the CloudKit Console, deploy the schema to Production before a
 TestFlight or App Store build. Not yet tested against real iCloud.
 
 Tests: `xcodebuild test -project Vault.xcodeproj -scheme Vault -destination
@@ -40,8 +38,8 @@ enough for now).
 
 1. Install XcodeGen once: `brew install xcodegen`
 2. In this folder: `xcodegen generate`, then `open Vault.xcodeproj`
-3. Signing is set in `project.yml`: `DEVELOPMENT_TEAM` (Bilal's Personal
-   Team) and the bundle IDs `com.bilalmemon.vault` /
+3. Signing is set in `project.yml`: `DEVELOPMENT_TEAM` (Bilal's paid
+   Apple Developer team) and the bundle IDs `com.bilalmemon.vault` /
    `com.bilalmemon.vault.widgets`. On another Apple ID, change both to your
    own team and a unique ID, then run `xcodegen generate` again. Command-line
    build: `xcodebuild -project Vault.xcodeproj -scheme Vault -destination
@@ -50,8 +48,8 @@ enough for now).
    The first time, the iPhone asks you to trust the developer: Settings →
    General → VPN & Device Management.
 
-With a free Apple ID, apps stop opening after 7 days; press Run again to
-refresh. Optional: add the Sora font (see `Vault/Resources/Fonts/README.md`).
+With the paid team, installs last a year. (On a free Apple ID they stop
+opening after 7 days; press Run again to refresh.) Optional: add the Sora font (see `Vault/Resources/Fonts/README.md`).
 
 ## Jump to any screen or state
 

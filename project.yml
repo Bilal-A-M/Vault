@@ -19,8 +19,8 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
-    # Set this to your Apple ID's team in Xcode (Signing & Capabilities),
-    # or uncomment and fill in your team ID here.
+    # Bilal's paid Apple Developer team (Individual, since Dec 2026). It kept
+    # the old Personal Team's ID, so profiles now last a year and iCloud signs.
     DEVELOPMENT_TEAM: L8ZQ4C7KD6
 targets:
   Vault:
