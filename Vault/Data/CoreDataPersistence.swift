@@ -94,7 +94,29 @@ final class CoreDataPersistence: VaultPersistence {
 
         adoptOrphans()
         observeStores()
+        #if DEBUG
+        if cloudKit { Self.initializeSchemaOnce(container, defaults: defaults) }
+        #endif
     }
+
+    #if DEBUG
+    /// Debug iCloud builds push every record type and field to the CloudKit
+    /// *development* environment once, so the schema deployed to Production
+    /// includes fields no real record has used yet (a move's goals, say).
+    /// Bump the key when the model changes.
+    private static func initializeSchemaOnce(_ container: NSPersistentContainer, defaults: UserDefaults) {
+        let key = "vault.cloudKitSchemaInitialized.v1"
+        guard !defaults.bool(forKey: key),
+              let cloud = container as? NSPersistentCloudKitContainer else { return }
+        do {
+            try cloud.initializeCloudKitSchema(options: [])
+            defaults.set(true, forKey: key)
+            print("CloudKit schema initialized in development")
+        } catch {
+            print("CloudKit schema init failed: \(error)")
+        }
+    }
+    #endif
 
     deinit { observers.forEach(NotificationCenter.default.removeObserver) }
 

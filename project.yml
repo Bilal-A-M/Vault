@@ -44,6 +44,9 @@ targets:
           - Sora-SemiBold.ttf
         # iCloud invites open in Vault, and CloudKit pushes wake it to sync.
         CKSharingSupported: true
+        # Vault uses no encryption beyond Apple's, so TestFlight skips the
+        # export-compliance question on every upload.
+        ITSAppUsesNonExemptEncryption: false
         UIBackgroundModes:
           - remote-notification
     settings:
