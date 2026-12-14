@@ -105,15 +105,22 @@ final class CoreDataPersistence: VaultPersistence {
     /// includes fields no real record has used yet (a move's goals, say).
     /// Bump the key when the model changes.
     private static func initializeSchemaOnce(_ container: NSPersistentContainer, defaults: UserDefaults) {
-        let key = "vault.cloudKitSchemaInitialized.v1"
+        let key = "vault.cloudKitSchemaInitialized.v2"
+        CKContainer(identifier: cloudKitContainerID).accountStatus { status, error in
+            NSLog("VAULT-CK account status %ld error %@", status.rawValue, String(describing: error))
+        }
         guard !defaults.bool(forKey: key),
               let cloud = container as? NSPersistentCloudKitContainer else { return }
-        do {
-            try cloud.initializeCloudKitSchema(options: [])
-            defaults.set(true, forKey: key)
-            print("CloudKit schema initialized in development")
-        } catch {
-            print("CloudKit schema init failed: \(error)")
+        // It talks to iCloud synchronously and can take a while: never on the
+        // main thread, or iOS kills the app at launch.
+        DispatchQueue.global(qos: .utility).async {
+            do {
+                try cloud.initializeCloudKitSchema(options: [])
+                defaults.set(true, forKey: key)
+                NSLog("VAULT-CK schema initialized in development")
+            } catch {
+                NSLog("VAULT-CK schema init failed: %@", String(describing: error))
+            }
         }
     }
     #endif
