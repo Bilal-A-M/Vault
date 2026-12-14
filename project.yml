@@ -36,6 +36,9 @@ targets:
           UIColorName: ""
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+        # Portrait only, so opt out of iPad multitasking; App Store upload
+        # validation rejects portrait-only apps without this.
+        UIRequiresFullScreen: true
         # Sora is the money typeface. Drop the .ttf files into
         # Vault/Resources/Fonts (see README); without them the app falls back
         # to SF Pro Rounded automatically.
