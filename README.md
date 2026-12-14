@@ -51,6 +51,28 @@ enough for now).
 With the paid team, installs last a year. (On a free Apple ID they stop
 opening after 7 days; press Run again to refresh.) Optional: add the Sora font (see `Vault/Resources/Fonts/README.md`).
 
+## Ship an update to TestFlight
+
+Vault reaches both phones through TestFlight as **Vault Saving** (internal
+group "Family", automatic distribution on). To ship a change:
+
+```bash
+tools/release.sh
+```
+
+It archives the **Vault iCloud** release build and uploads it; Xcode bumps the
+build number. Apple processes it in 5–30 minutes, then TestFlight offers the
+update on both phones. `tools/release.sh --archive-only` checks it builds
+without uploading.
+
+- **Changed the Core Data model?** First run the Vault iCloud debug build on a
+  phone once, with the `vault.cloudKitSchemaInitialized` key in
+  `CoreDataPersistence.swift` bumped, so it pushes the schema to iCloud's
+  development environment. Then in the CloudKit Console, Deploy Schema Changes
+  to Production, and only then release. Production schema is add-only: fields
+  and record types can be added, never removed or renamed.
+- TestFlight builds expire after 90 days: release at least once a quarter.
+
 ## Jump to any screen or state
 
 Debug builds only: Settings (top-right on Home) → **Preview & debug**: switch
