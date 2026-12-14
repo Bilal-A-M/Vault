@@ -71,6 +71,10 @@ without uploading.
   development environment. Then in the CloudKit Console, Deploy Schema Changes
   to Production, and only then release. Production schema is add-only: fields
   and record types can be added, never removed or renamed.
+- Sharing needs the `cloudkit.share` record type in Production. It only
+  appears in Development after the app has made a share there (tap Invite in
+  the Vault iCloud debug build), so deploy after doing that. Without it,
+  invites fail with "Couldn't add people". Already deployed (Dec 2026).
 - TestFlight builds expire after 90 days: release at least once a quarter.
 
 ## Jump to any screen or state
